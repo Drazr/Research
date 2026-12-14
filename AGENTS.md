@@ -1,5 +1,9 @@
 # Instructions for all Research chats
 
+## Colab worker delivery
+
+For new notebooks, publish large worker payloads and overlays as versioned files under the project's persistent Drive root. Put the Drive-relative filename and expected SHA-256 in the setup cell. Verify the bytes before importing the worker or unpacking the overlay. Keep settings and execution cells short and keep the worker source in the repository.
+
 ## Stage 5 coordinator foundation
 
 Read the Stage 5 section of `plan.md` and [the Stage 5 worker handoff](docs/stage5_interfaces.md). Both worker branches use the first commit adding that handoff as their common base. Keep model and shared E03 reports independently executable on CPU. Use the explicit accepted Stage 4 release path and SHA-256, reuse its analysis tables, and keep CONFIRM closed. Fixture checks and code integration do not establish production reporting or a scientific finding.

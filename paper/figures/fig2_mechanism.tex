@@ -1,0 +1,234 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\sffamily
+\pgfplotsset{
+    /pgfplots/ybar legend/.style={
+        /pgfplots/legend image code/.code={
+            \draw[##1,/tikz/.cd,yshift=-0.25em,rounded corners=1pt] (0cm,0cm) rectangle (0.6em,0.6em);
+        }
+    }
+}
+\begin{axis}[
+    name=panelA1,
+    width=0.31\textwidth,
+    height=3.95cm,
+    axis x line*=bottom,
+    axis y line*=left,
+    axis line style={igSlate!75, line width=0.6pt},
+    title={\textbf{Qwen2.5-VL-3B} ($L{=}36$)},
+    title style={font=\small, yshift=-3pt, text=black},
+    xlabel={Relative Depth},
+    ylabel={AUROC},
+    xmin=0.8, xmax=4.2,
+    ymin=0.38, ymax=1.04,
+    xtick={1,2,3,4},
+    xticklabels={$L/4$,$L/2$,$3L/4$,$L$},
+    ytick={0.4,0.5,0.6,0.7,0.8,0.9,1.0},
+    yticklabel style={font=\scriptsize, text=igSlate!90!black, /pgf/number format/fixed, /pgf/number format/precision=1},
+    grid=major,
+    grid style={dashed, igSlate!22},
+    tick label style={font=\scriptsize, text=black},
+    label style={font=\scriptsize, text=black},
+    legend style={at={(1.64,1.27)}, anchor=south, legend columns=4, font=\scriptsize, draw=none, fill=none, column sep=6pt},
+]
+\fill[igCoral!14, opacity=0.8] (axis cs:0.8,0.498) rectangle (axis cs:4.2,0.608);
+\addplot+[color=igBlue, mark=*, mark options={fill=igBlue, draw=white, line width=0.5pt, scale=1.05}, line width=1.1pt, error bars/.cd, y dir=both, y explicit] coordinates {
+    (1, 0.781) +- (0, 0.034)
+    (2, 0.827) +- (0, 0.030)
+    (3, 0.956) +- (0, 0.015)
+    (4, 0.949) +- (0, 0.017)
+};
+\addlegendentry{Truth probe ($\mathbf{h}_d$)}
+
+\addplot+[color=igTeal, mark=square*, mark options={fill=igTeal, draw=white, line width=0.5pt}, line width=1.1pt] coordinates {
+    (1, 0.544)
+    (2, 0.662)
+    (3, 0.947)
+    (4, 0.937)
+};
+\addlegendentry{Conflict probe ($\mathbf{h}_d$)}
+
+\addplot+[color=igSlate, mark=triangle*, mark options={fill=igSlate, draw=white, line width=0.4pt}, dotted, line width=1.0pt] coordinates {
+    (1, 1.000)
+    (2, 1.000)
+    (3, 1.000)
+    (4, 1.000)
+};
+\addlegendentry{Cue polarity ($\mathbf{h}_d$)}
+
+\addplot[color=igCoral, dashed, line width=1.2pt, domain=0.8:4.2] {0.574};
+\addlegendentry{Mean contradictory output}
+\node[fill=white, fill opacity=0.9, text opacity=1, rounded corners=1.5pt, inner sep=1.2pt, font=\fontsize{5.8}{6.5}\selectfont, text=igCoral!90!black] at (axis cs:2.95,0.445) {Output: $0.498$--$0.608$};
+\end{axis}
+
+\begin{axis}[
+    name=panelA2,
+    at={(panelA1.east)},
+    anchor=west,
+    xshift=0.52cm,
+    width=0.31\textwidth,
+    height=3.95cm,
+    axis x line*=bottom,
+    axis y line*=left,
+    axis line style={igSlate!75, line width=0.6pt},
+    title={\textbf{Gemma-3-4B} ($L{=}34$)},
+    title style={font=\small, yshift=-3pt, text=black},
+    xlabel={Relative Depth},
+    xmin=0.8, xmax=4.2,
+    ymin=0.38, ymax=1.04,
+    xtick={1,2,3,4},
+    xticklabels={$L/4$,$L/2$,$3L/4$,$L$},
+    ytick={0.4,0.5,0.6,0.7,0.8,0.9,1.0},
+    yticklabels={},
+    grid=major,
+    grid style={dashed, igSlate!22},
+    tick label style={font=\scriptsize, text=black},
+    label style={font=\scriptsize, text=black},
+]
+\fill[igCoral!14, opacity=0.8] (axis cs:0.8,0.848) rectangle (axis cs:4.2,0.886);
+\addplot+[color=igBlue, mark=*, mark options={fill=igBlue, draw=white, line width=0.5pt, scale=1.05}, line width=1.1pt, error bars/.cd, y dir=both, y explicit] coordinates {
+    (1, 0.836) +- (0, 0.030)
+    (2, 0.941) +- (0, 0.019)
+    (3, 0.943) +- (0, 0.017)
+    (4, 0.945) +- (0, 0.018)
+};
+\addplot+[color=igTeal, mark=square*, mark options={fill=igTeal, draw=white, line width=0.5pt}, line width=1.1pt] coordinates {
+    (1, 0.532)
+    (2, 0.910)
+    (3, 0.911)
+    (4, 0.912)
+};
+\addplot+[color=igSlate, mark=triangle*, mark options={fill=igSlate, draw=white, line width=0.4pt}, dotted, line width=1.0pt] coordinates {
+    (1, 1.000)
+    (2, 1.000)
+    (3, 1.000)
+    (4, 1.000)
+};
+\addplot[color=igCoral, dashed, line width=1.2pt, domain=0.8:4.2] {0.869};
+\node[fill=white, fill opacity=0.9, text opacity=1, rounded corners=1.5pt, inner sep=1.2pt, font=\fontsize{5.8}{6.5}\selectfont, text=igCoral!90!black] at (axis cs:2.95,0.745) {Output: $0.848$--$0.886$};
+\end{axis}
+
+\begin{axis}[
+    name=panelA3,
+    at={(panelA2.east)},
+    anchor=west,
+    xshift=0.52cm,
+    width=0.31\textwidth,
+    height=3.95cm,
+    axis x line*=bottom,
+    axis y line*=left,
+    axis line style={igSlate!75, line width=0.6pt},
+    title={\textbf{Aya-Vision-8B} ($L{=}32$)},
+    title style={font=\small, yshift=-3pt, text=black},
+    xlabel={Relative Depth},
+    xmin=0.8, xmax=4.2,
+    ymin=0.38, ymax=1.04,
+    xtick={1,2,3,4},
+    xticklabels={$L/4$,$L/2$,$3L/4$,$L$},
+    ytick={0.4,0.5,0.6,0.7,0.8,0.9,1.0},
+    yticklabels={},
+    grid=major,
+    grid style={dashed, igSlate!22},
+    tick label style={font=\scriptsize, text=black},
+    label style={font=\scriptsize, text=black},
+]
+\fill[igCoral!14, opacity=0.8] (axis cs:0.8,0.415) rectangle (axis cs:4.2,0.498);
+\addplot+[color=igBlue, mark=*, mark options={fill=igBlue, draw=white, line width=0.5pt, scale=1.05}, line width=1.1pt, error bars/.cd, y dir=both, y explicit] coordinates {
+    (1, 0.852) +- (0, 0.030)
+    (2, 0.863) +- (0, 0.028)
+    (3, 0.904) +- (0, 0.023)
+    (4, 0.907) +- (0, 0.023)
+};
+\addplot+[color=igTeal, mark=square*, mark options={fill=igTeal, draw=white, line width=0.5pt}, line width=1.1pt] coordinates {
+    (1, 0.551)
+    (2, 0.713)
+    (3, 0.862)
+    (4, 0.865)
+};
+\addplot+[color=igSlate, mark=triangle*, mark options={fill=igSlate, draw=white, line width=0.4pt}, dotted, line width=1.0pt] coordinates {
+    (1, 0.994)
+    (2, 1.000)
+    (3, 1.000)
+    (4, 1.000)
+};
+\addplot[color=igCoral, dashed, line width=1.2pt, domain=0.8:4.2] {0.462};
+\node[fill=white, fill opacity=0.9, text opacity=1, rounded corners=1.5pt, inner sep=1.2pt, font=\fontsize{5.8}{6.5}\selectfont, text=igCoral!90!black] at (axis cs:2.95,0.565) {Output: $0.415$--$0.498$};
+\end{axis}
+
+\node[font=\small\bfseries, anchor=south, text=black] at ([yshift=38pt]panelA2.north) {(a) Layer-Wise Pre-Answer Probing Curves Across Decoder Depth ($L/4 \rightarrow L$)};
+
+\begin{axis}[
+    name=panelBLeft,
+    at={(panelA1.south west)},
+    anchor=north west,
+    yshift=-2.35cm,
+    width=0.90\textwidth,
+    height=3.45cm,
+    axis y line*=left,
+    axis x line*=bottom,
+    axis line style={igSlate!75, line width=0.6pt},
+    ybar,
+    bar width=16pt,
+    bar shift=-10pt,
+    xtick={1,2,3},
+    xticklabels={Aya-Vision-8B,Qwen2.5-VL-3B,Gemma-3-4B},
+    ymin=0.0, ymax=5.8,
+    ytick={0,1,2,3,4,5},
+    ylabel={Readout Ratio $R_{\text{cue/truth}}$ ($\times$)},
+    ymajorgrids=true,
+    xmajorgrids=false,
+    grid style={dashed, igSlate!22},
+    tick label style={font=\scriptsize, text=igSlate!90!black},
+    xticklabel style={font=\scriptsize, text=black},
+    label style={font=\scriptsize, text=black},
+    enlarge x limits=0.24,
+    nodes near coords={\pgfmathprintnumber[fixed,precision=2]{\pgfplotspointmeta}},
+    every node near coord/.append style={font=\fontsize{6}{7}\selectfont, anchor=south, text=black!85},
+]
+\addplot[fill=igAmber, draw=none, rounded corners=1.2pt] coordinates {
+    (1, 4.8278)
+    (2, 4.2050)
+    (3, 2.3291)
+};
+\label{plot:unembedRatio}
+\end{axis}
+
+\begin{axis}[
+    name=panelBRight,
+    at={(panelBLeft.south west)},
+    anchor=south west,
+    width=0.90\textwidth,
+    height=3.45cm,
+    axis y line*=right,
+    axis x line=none,
+    axis line style={igSlate!75, line width=0.6pt},
+    ybar,
+    bar width=16pt,
+    bar shift=10pt,
+    xtick={1,2,3},
+    xticklabels={},
+    ymin=0.0, ymax=0.58,
+    ytick={0.0,0.1,0.2,0.3,0.4,0.5},
+    yticklabel style={font=\scriptsize, text=igSlate!90!black, /pgf/number format/fixed, /pgf/number format/precision=2},
+    ylabel={Mean \textsc{confirm} $\Delta\text{AUROC}$},
+    label style={font=\scriptsize, text=black},
+    enlarge x limits=0.24,
+    legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, font=\scriptsize, draw=none, fill=none, column sep=10pt},
+    nodes near coords={\pgfmathprintnumber[fixed,precision=2]{\pgfplotspointmeta}},
+    every node near coord/.append style={font=\fontsize{6}{7}\selectfont, anchor=south, text=black!85},
+]
+\addlegendimage{/pgfplots/refstyle=plot:unembedRatio}\addlegendentry{Readout ratio $R_{\text{cue/truth}}$ (left axis)}
+\addplot[fill=igBlue, draw=none, rounded corners=1.2pt] coordinates {
+    (1, 0.437)
+    (2, 0.364)
+    (3, 0.072)
+};
+\addlegendentry{Mean \textsc{confirm} $\Delta\text{AUROC}$ (right axis)}
+\end{axis}
+
+\node[font=\small\bfseries, anchor=south, text=black] at ([yshift=20pt]panelBLeft.north) {(b) Unembedding Cue-to-Truth Alignment Ratio ($R_{\text{cue/truth}}$) vs.\ Held-Out Behavioral Drop};
+\end{tikzpicture}
+\caption{\textbf{Decoder-depth override localization (\S\ref{sec:localization}) and unembedding readout alignment (\S\ref{sec:geometry}).} \textbf{(a)} On exploratory \textsc{screen}, \textsc{fit}-trained cue-invariant probes retain high contradictory visual truth across depths $L/4 \rightarrow L$ ($0.949$ Qwen, $0.945$ Gemma, $0.907$ Aya at final block $L$; $95\%$ CI error bars), while cue polarity ($0.994$--$1.000$) and conflict detection ($0.865$--$0.937$ at $L$) are also encoded; nevertheless, output ranking drops sharply below probe separation in Qwen ($0.498$--$0.608$) and Aya ($0.415$--$0.498$). \textbf{(b)} Across checkpoints, the norm-weighted unembedding alignment ratio $R_{\text{cue/truth}}$ (Eq.~\ref{eq:unembed}) is roughly twofold higher in collapsed Aya ($4.83$) and Qwen ($4.21$) than in resistant Gemma ($2.33$), tracking mean \textsc{confirm} AUROC drop ($0.44$, $0.36$, and $0.07$). Full depth intervals appear in Appendix~\ref{app:depth_geom}.}
+\label{fig:mechanism}
+\end{figure*}

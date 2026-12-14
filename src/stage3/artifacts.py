@@ -73,8 +73,8 @@ class Store:
     def rows(self, ref, name='rows.jsonl'):
         return [json.loads(b) for b in self.payload(ref, name).splitlines()]
 
-    def array(self, ref, name, dtype=None, shape=None):
-        a = np.load(io.BytesIO(self.payload(ref, name)), allow_pickle=False)
+    def array(self, ref, name, dtype=None, shape=None, *, kind=None):
+        a = np.load(io.BytesIO(self.payload(ref, name, kind)), allow_pickle=False)
         check(isinstance(a, np.ndarray) and a.dtype.kind != 'O' and a.flags.c_contiguous,
               'Invalid numeric layout')
         check(dtype is None or a.dtype.str == dtype, 'Wrong numeric dtype')

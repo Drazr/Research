@@ -1,6 +1,6 @@
 # Phase 3 execution plan — G9–Q6 Mechanistic & Behavioral Closure (plus isolated G7 probe)
 
-This plan organizes Phase 3 into **two independent, maximally parallelizable tracks** — **Part A: CPU Track (`E40`, `E41`, `E44`, `E12`)** and **Part B: L4 GPU Track (`E39+E31`, `E23`, `E35`)** — building on the certified [Phase 1 review](phase1.md#phase-1-results-review--19-november-2026) and [Phase 2 review](phase2.md#phase-2-results-review--decision-register--20-november-2026). See [prelim.md §13](prelim.md#13-post-phase-1-and-post-phase-2-candidate-preliminary-experiments-e31e45) and [§6](prelim.md#6-detailed-later-preliminary-reserve) (`E12`, `E23`) for full scientific cards.
+Phase 3 began with independent CPU and L4 tracks (Parts A and B), building on the [Phase 1 review](phase1.md#phase-1-results-review--19-november-2026) and [Phase 2 review](phase2.md#phase-2-results-review--decision-register--20-november-2026). [Part 3](#part-3--e46-caption-view-decision-turnover) adds E46 as the final preliminary experiment before the post-preliminary phase. See [prelim.md §13](prelim.md#13-post-phase-1-and-post-phase-2-candidate-preliminary-experiments-e31e45) and [§6](prelim.md#6-detailed-later-preliminary-reserve) for the earlier scientific cards.
 
 ## Scientific scope & paper-boundary guardrail
 
@@ -50,7 +50,7 @@ Phase 3 targets the two ARR-worthy hooks uncovered in Phase 2 plus Phase 1's vis
 | **B1. Pre-GPU CPU prep & pair/prompt freeze** | Run once on CPU (can overlap with Stage A1):<br>• Build deterministic **E23** disjoint `SCREEN` opposite-label image pairs (label/metadata-only rule, shared across all 4 languages, zero model scores accessed).<br>• Freeze **E39+E31** exact token-span extraction spec (`first`, `middle`, `penultimate`, `last_non_punct`, `first_half_mean`, `second_half_mean`, `last_caption`, `caption_mean` + decoder visual-token mean + caption-to-visual attention mass; `SCREEN` first).<br>• Freeze **E35** fixed category-ID prompt templates & deterministic JSON/Yes-No parser (14 primary categories; isolated G7 schema).<br>• Publish immutable `phase3_gpu_plan` under `phase3/plans/`. | Runs once on 1 CPU runtime; can run **in parallel with Stage A1/A2**. | ~1–2 min (CPU) |
 | **B2. Parallel L4 GPU execution (3 independent GPU jobs × 2 models)** | Launch all 3 GPU jobs independently per `MODEL` (`qwen`, `gemma` with `HF_TOKEN` secret), using `bfloat16`, `eager`, batch 1, 32-image chunks, first/last repeat checks, and explicit-ref resume:<br>• **`E39+E31` combined extractor** *(1 shared forward per `SCREEN` view captures all 8 sub-caption token slices + decoder visual-token states + caption-to-visual attention mass across fixed depths)*<br>• **`E23` swapped-image extractor** *(midpoint `image_caption` `last_caption` + `caption_mean` on authentic vs opposite-label crossed `SCREEN` pairs)*<br>• **`E35` G7 structured reporter** *(isolated G7 branch: individual binary queries + joint multilabel category-ID report on 360 `SCREEN` images × 4 caption contexts + image-only)* | **Up to 6 L4 GPU runtimes in parallel** (3 jobs × 2 models), or queued per model on 1–2 L4s. Zero cross-job dependencies. | • `E39+E31`: ~20–35 min / model<br>• `E23`: ~15–25 min / model<br>• `E35`: ~20–35 min / model |
 | **B3. Parallel CPU scoring & analysis (as each GPU job finishes)** | As soon as any model's Stage B2 GPU release publishes, immediately score & analyze on CPU:<br>• **`score_e39_e31`** (score frozen `last_caption` & `caption_mean` heads across all 8 sub-caption positions; analyze decoder visual-token accessibility & caption-to-visual attention vs `E01` gaps)<br>• **`score_e23`** (score frozen midpoint heads on authentic vs crossed pairs; compute paired signed shift toward positive image per category & language)<br>• **`score_e35`** *(isolated G7)* (format compliance, per-category F1/AUROC, exact-set accuracy by multiplicity, paired probe-minus-reporter gap vs Phase 1 `E01`/`E02`) | **Up to 6 CPU runtimes in parallel**; each starts immediately when its own Stage B2 GPU release completes (no waiting for other GPU jobs). | ~2–4 min / run (CPU) |
-| **B4. Conditional `E39+E31` FIT extension *(optional gate)*** | **Only if** Stage B3 `E39+E31` shows a large position/visual-token effect that requires newly fitted matched heads (beyond frozen Phase 1 heads + attention) to publish cleanly: extract `FIT`+`DEV-S` for the winning sub-caption site / decoder visual-token site only. | Skipped automatically if Stage B3 frozen-head + attention results already settle the mechanism cleanly. | Conditional (~45–75 min / model if opened) |
+| **B4. Conditional `E39+E31` FIT extension** | **Skipped for both checkpoints.** Frozen-head E39 and the E31 accessibility diagnostic support the scoped preliminary claims. See the finalized B4 decision below. | Hand the B3 references and the skip decision to joint synthesis. | No jobs |
 
 ### L4 GPU Track parallel worker map (6 independent GPU runs + 6 CPU scoring runs)
 
@@ -66,18 +66,19 @@ Phase 3 targets the two ARR-worthy hooks uncovered in Phase 2 plus Phase 1's vis
 
 | Stage | Work and handoff | Parallel execution | Est. time |
 |---|---|---|---|
-| **Stage 5 (Joint Synthesis)** | Authenticate all Track A (`E40`, `E41`, `E44`, `E12`) and Track B (`E39+E31`, `E23`, plus isolated `E35`) completion refs on mounted `PHASE1_ROOT`, run fresh-subprocess independent readback, publish `phase3_release` + `phase3_review.md`, and lock the **post-preliminary confirmation protocol**:<br>1. Final G9–Q6 paper thesis (pooling + calibration/selective risk + routing).<br>2. Explicit disposition of **G7 (`E35`)**: capstone section vs standalone paper.<br>3. Choice of 3rd/larger VLM checkpoint(s) and exact single-shot **`CONFIRM` (720 images)** preregistration. | Runs once on 1 CPU runtime after Track A3 and Track B3 complete. | ~1 min (CPU) |
+| **Stage 5 (Joint Synthesis)** | Authenticate the accepted A3 summary and the four B3 analysis refs on mounted `PHASE1_ROOT`, including E23 prediction lineage. Record B4 as skipped and E35 as excluded. Run fresh-subprocess independent readback and publish `phase3_release` and `phase3_review.md`. Scope the G9–Q6 claims to the observed evidence and plan any post-preliminary confirmation separately. | Runs once on CPU after A3 and B3 are ready and the B4 disposition is recorded. | Verify on mounted Drive |
 
 ---
 
-## Recommended execution timeline (maximizing parallelism)
+## Execution timeline for Parts A/B and E46
 
 1. **Wave 1 (CPU prep, ~2 min):** Run **Stage A1** (`prepare_phase3_cpu`) and **Stage B1** (`prepare_phase3_gpu`) in parallel (2 CPU runtimes). Flush/unmount Drive.
 2. **Wave 2 (Full parallel fan-out):**
    - **CPU runtimes (up to 8 parallel, ~5–8 min):** Run `E40`, `E41`, `E44`, and `E12` for both `qwen` and `gemma`.
    - **L4 GPU runtimes (in parallel with Wave 2 CPU!):** Run `E39+E31`, `E23`, and `E35` for `qwen` and `gemma` (up to 6 L4s, or 2 L4s queueing `E39+E31 → E23 → E35` per model).
 3. **Wave 3 (Rolling CPU scoring, ~3 min each):** Run **Stage A3** as soon as CPU Track finishes; launch `score_e39_e31`, `score_e23`, and `score_e35` on CPU immediately as each L4 job completes.
-4. **Wave 4 (Final Synthesis, ~1 min):** Run **Joint Stage 5 Synthesis** on CPU, review `phase3_review.md`, and lock the `CONFIRM` + 3rd-model confirmation plan.
+4. **Wave 4 (Parts A/B synthesis):** The joint release readback authenticates the earlier CPU and L4 results. E46 can verify its Phase 2 inputs independently.
+5. **Part 3 (E46):** Run C1 once, run both C2 models in parallel, then run C3 once before planning the post-preliminary phase.
 
 ---
 
@@ -340,3 +341,197 @@ Planning freeze `phase3-gpu-stageB3.v1`. **`E35` (`G7`) is dropped** (`e35_exclu
 |---|---|---|---|
 | **Chat 1: `run_e39_e31`** | Branch from `PHASE3_B3_BASE_SHA` | `src/phase3/run_e39_e31.py`, `scripts/phase3/run_e39_e31.ipynb`, `tests/test_phase3_e39_e31.py` | ~3–5 min / model |
 | **Chat 2: `run_e23`** | Branch from `PHASE3_B3_BASE_SHA` | `src/phase3/run_e23.py`, `scripts/phase3/run_e23.ipynb`, `tests/test_phase3_e23.py` | ~2–4 min / model |
+
+## Stage B4 — Finalized gate decision, 21 November 2026
+
+**Disposition: skipped for Qwen and Gemma.** The optional extension requires both a consequential B3 effect and a specific unresolved conclusion that needs an independently `FIT`-trained, site-matched probe. The B3 outputs meet the first condition for span pooling. The current preliminary conclusions are supported with the frozen heads and the separate decoder visual-accessibility diagnostic, so the second condition is unmet. Stage B4 launches no GPU jobs, probe fits or new evaluations. Joint synthesis should record the skip decision without expecting a B4 artifact.
+
+### B4.1 Evidence behind the gate
+
+The four supplied B3 completion summaries report passed status, passed parity checks, `confirm_excluded=true` and `e35_excluded=true`. Both E39+E31 summaries report zero maximum feature and logit parity differences. E23 reports zero maximum feature difference and maximum logit differences of approximately 1.24e-14 for Qwen and 7.99e-15 for Gemma. These are run-reported checks. Mounted release and payload readback belongs to joint synthesis.
+
+| Midpoint B3 result | Qwen, depth 18 | Gemma, depth 17 |
+|---|---:|---:|
+| E39 combined-input second-half mean gain over last-caption, same frozen last-caption head, primary macro AUROC over 12 transfer routes | +0.0567 [0.0508, 0.0625] | +0.0395 [0.0345, 0.0443] |
+| Fraction of the full caption-mean gain recovered by that half-span | 0.650 | 0.689 |
+| E39 last non-punctuation token gain under the same head | −0.0203 [−0.0257, −0.0151] | −0.0138 [−0.0175, −0.0098] |
+| E31 four-language mean midpoint decoder visual-token AUROC, SCREEN five-fold out-of-fold | 0.9184 | 0.9190 |
+| E23 caption-mean minus last-caption signed score shift toward shown image, all 16 routes | +0.1190 [0.1144, 0.1234] | +0.0847 [0.0806, 0.0889] |
+
+- **E39.** The second-half mean clears the existing 0.015 gain and 0.50 recovery thresholds with a positive gain interval in both checkpoints. Neither terminal-token alternative clears the positive-gain gate. The half-span effect also occurs in caption-only inputs. The main result is that span pooling improves transferred scores under unchanged readouts. The `matched_head` summary for novel sites uses the existing Phase 1 head family selected by site type. It supplies no independently fitted half-span head.
+- **E31.** Both midpoint visual-probe values clear the existing 0.90 accessibility threshold. Report these as out-of-fold SCREEN estimates alongside the same-protocol visual references. The attention association screen passed in both runs, with different strongest metric/slice combinations. Those correlations can motivate a later hypothesis about routing. They do not identify a causal mechanism or establish the benefit of attending to particular tokens.
+- **E23.** The released decision is `visual_grounding_consequential` for Qwen and `partial_visual_sensitivity` for Gemma. The reported score shifts support a scoped image-sensitivity result under the authentic/crossed input design. They do not require a newly fit position-specific head. Keep model-specific decisions and signed shifts separate from the visual-grounding fraction, whose pooling difference is unresolved in the all-route summaries.
+
+### B4.2 Conditional scope if a later claim requires reopening
+
+Reopen by explicit protocol amendment only if the focused study requires a paired comparison of independently trained site-matched and existing frozen systems and the resulting contrast would change the claim. Name that comparison and freeze one site, one input condition and one scheduled depth role before new extraction. The common descriptive candidate for an E39 study is the combined-input midpoint second-half mean. A decoder visual-token extension is a separate candidate if independent `FIT`-trained estimation is needed. Do not sweep all eight sites or choose another site from SCREEN results during the extension.
+
+If reopened, authenticate the original checkpoint, input serialization, token spans and site identities. Use the frozen image-group `FIT` split for feature statistics and training and source-only `DEV-S` for selection. Extract only the declared `FIT` and `DEV-S` features. Reuse compatible B2 `SCREEN` features and Phase 1 reference heads. Match fitting capacity, supports and cells across the old and new arms. Preserve source/target ownership, the unknown mask and the fixed bootstrap. Include parity, convergence and appropriate shuffled-target controls for the new fits. Existing SCREEN evidence is exploratory, including the choice of candidate site. Keep `CONFIRM` closed. Persist only verified new feature releases, selected head artifacts and analysis outputs needed for reuse. Use separate versioned Phase 3 outputs and the existing single-`MODEL` pattern if both checkpoints are later authorized.
+
+### B4.3 Handoff to joint synthesis
+
+Use the exact B3 analysis references below, relative to `PHASE1_ROOT`. Check completion kinds, hashes, model and accepted B1/B2 identity, parity status, and closed-split flags. Authenticate the E23 predictions via the analysis lineage. B4 requires no additional completion reference. The finalized B1–B4 sections supersede the earlier E35 entries in the Track B overview.
+
+| B3 unit | Completion marker | SHA-256 |
+|---|---|---|
+| E39+E31 Qwen | `phase3/results/e39_e31/qwen/20261120T185426Z-93905408d9e640788e4b67e7b111dcf8/_COMPLETE.json` | `55eb8eaf0cdf9308bbd9ba099107b1517b499232cd93c1b515e38f07bca0cd09` |
+| E39+E31 Gemma | `phase3/results/e39_e31/gemma/20261120T183043Z-f1cb5e73dd894dbeba70a63c7f433db9/_COMPLETE.json` | `58735b5c413d602b202c7d93ab1f01bb3ee360c73ecdf4fc4dd09a60cf191065` |
+| E23 Qwen | `phase3/results/e23/qwen/20261120T172641Z-2b15cfced66242b2b134f39e950f0191/_COMPLETE.json` | `a923172f405ec31298644142e2d7a1f323e37d585aa2bdb1dc54b2d3795cc0f5` |
+| E23 Gemma | `phase3/results/e23/gemma/20261120T172641Z-936693b7a49347a1bc7f37638a571d63/_COMPLETE.json` | `c8a0ac4682d0b6c22aafd3da3d965a1dfb22959e41bdd3b9f852bb495596d2d9` |
+
+## Phase 3 results review — 21 November 2026
+
+This review uses the supplied Stage A3 decision register and the four B3 completion summaries recorded above. Both tracks used the frozen image-level `SCREEN` split, known-cell masks and established image bootstrap. `CONFIRM` stayed closed. All scheduled experimental runs have reported completion. B4 was skipped and E35 was excluded. The review does not establish the separate mounted joint-release readback.
+
+### What the experiments establish
+
+| Experiment | Main result | Disposition |
+|---|---|---|
+| **E40 — Cross-depth and caption-only pooling** | At the combined midpoint, mean features improved transferred primary-macro AUROC by +0.0919 [0.0853, 0.0985] in Qwen and +0.0512 [0.0457, 0.0567] in Gemma with the last-caption head fixed. With the mean head fixed, the corresponding gains were +0.0054 and +0.0059, with intervals spanning zero. The head-by-pooling interaction was positive at all four depths in both models, including caption-only. | **Retain.** The measured pooling benefit depends on the head and is not confined to a single depth or the presence of an image. |
+| **E39 — Caption-token positions** | Under the frozen last-caption head, the combined-input second-half mean recovered about 65% and 69% of the full-mean AUROC gain in Qwen and Gemma. Both gains clear the existing decision thresholds. The last non-punctuation and penultimate tokens underperformed the last token at the tested midpoint. Caption-only also showed a consequential half-span effect. | **Retain span pooling. Park the simple terminal-token substitution account within the tested scope.** |
+| **E31 — Decoder visual states and attention** | Four-language mean visual-token AUROC at midpoint was 0.9184 and 0.9190 under the common five-fold out-of-fold SCREEN procedure. The attention-association screen passed in both checkpoints. Their strongest reported associations use different metrics and slices. | **Retain visual accessibility as supporting evidence.** Treat attention associations as exploratory and leave causal routing unresolved. |
+| **E23 — Frozen-head image sensitivity** | Holding the caption fixed, the signed score shift toward the shown image increased under caption-mean pooling for both checkpoints. The pooling contrast was +0.1190 [0.1144, 0.1234] for Qwen and +0.0847 [0.0806, 0.0889] for Gemma over all 16 routes. The prespecified outcome was consequential for Qwen and partial for Gemma. | **Retain as a bounded input-sensitivity result.** Contrasts use crossed image–caption inputs and may reflect their distribution shift. The all-route change in normalized grounding fraction remains unresolved. |
+| **E41 — Probability calibration and covariance variants** | On midpoint caption-mean transfer, diagonal FIT normalization plus source DEV-C calibration improved NLL relative to the target DEV-C comparator by 0.0738 [0.0682, 0.0791] for Qwen and 0.0338 [0.0299, 0.0375] for Gemma. AUROC moved by only +0.0005 and +0.0003 from raw. PCA-CORAL reduced midpoint caption-mean AUROC by 0.0266 and 0.0109. | **Retain probability quality as a distinct direction.** The successful arm uses target-context FIT inputs and source DEV-C labels, with no target labels for adaptation. Park computationally heavier covariance correction as the default for this setting. |
+| **E44 — Selective risk** | Neither checkpoint had an arm that met the prespecified decision gate at nominal 75% coverage. For example, caption-mean plus mean/scale normalization reached actual coverage of 73.9% and 74.3% with retained risk of 6.6% and 5.7%. Coverage, base risk and class retention vary across arms. | **Revise or park as a primary claim.** Retain the risk-coverage profiles as supporting diagnostics and require matched operating conditions for a stronger claim. |
+| **E12 — Paired-image maps** | In the fixed PCA-64 basis, ridge improved transferred AUROC relative to the centered identity by +0.0155 [0.0129, 0.0183] and +0.0084 [0.0066, 0.0101]. Ridge exceeded Procrustes by +0.0256 and +0.0582. Procrustes improved correspondence MSE over identity while worsening probe transfer. | **Retain as a secondary constraint comparison.** Recovery refers to the reduced-basis gap, and the method uses paired-image FIT correspondence. Results leave the underlying geometric explanation open. |
+
+### What to carry into post-preliminary work
+
+- **Primary G9–Q6 result.** Category information is accessible within a caption context, while unchanged readout portability depends strongly on how caption states are pooled and on which head is applied. Span gains under a frozen head and their caption-only replication make a vision-specific cause insufficient for the observed pooling effect. Visual-token decoding and crossed-image sensitivity establish complementary evidence for visual information without identifying the downstream mechanism.
+- **Distinct reliability result.** Target-input normalization with source-side calibration improves proper losses with little change in ranking under the strongest tested midpoint settings. Treat this separately from selective-risk improvement and paired-image map recovery, which answer different questions under different supervision.
+- **Claims to leave open.** Pure language effects, causal routing, and generalization beyond the two checkpoints and released caption contexts remain unresolved. E35 supplies no behavioral evidence. B4 was unnecessary for the frozen-readout claim, so no conclusion about independently trained half-span probes is available.
+
+Formal release publication for Parts A/B can use the accepted A3 summary and authenticated B3 outputs. Part 3 below is the last preliminary experiment. The focused post-preliminary protocol will use its readback and decision together with the prior results.
+
+## Part 3 — E46 caption-view decision turnover
+
+[E46](prelim.md#e46-does-stable-average-transfer-conceal-changes-in-individual-category-decisions-across-caption-views) asks whether relatively stable aggregate transfer in E07 conceals changes in which image-category decisions the frozen readouts get right. This is an exploratory `SCREEN` analysis with `CONFIRM` closed. It reuses the same frozen image labels, known mask and checkpoint configurations. Its outcome can refine the scope of the asymmetric pooling portability lead and decide whether caption-view robustness merits follow-up.
+
+| Stage | Work and handoff | Runtime and parallelism |
+|---|---|---|
+| **C1. Verify inputs and freeze the design** | Bind the two E07 reports and their prediction references, reproduce the shared changed-caption cohorts from metadata and publish one plan. | CPU, one shared run. |
+| **C2. Measure paired turnover** | Read each model's changed-view and draw-0 logits, verify the joins and compute the paired estimates. Publish one analysis per model. | CPU, same entry point with `MODEL=qwen` or `MODEL=gemma`. Run both in parallel after C1. |
+| **C3. Validate and decide** | Independently read back the two explicitly referenced analyses and publish one synthesis with estimates, scope and decisions. | CPU, one shared run after both C2 jobs. |
+
+### C1. Verify inputs and freeze the design
+
+- Use the [Phase 2 §4.7 authoritative E07 analyses](phase2.md#47-stage-3--stage-4-certified-completion-ledger--20-november-2026), Qwen marker SHA-256 `f8bda6f082862a07a15b42d497d605894ab4ceed7403dfdb257d9ff013f3ee09` and Gemma `4603c8d8120d816ce14a7c299e561248a1f63fa670ac6c776e7a6034f09bdd95`. Follow each analysis's `prediction_block_refs` and each changed-view block's `draw0_block_ref`. Bind the common E07 audit, Stage 4 SCREEN order and bootstrap matrix, and frozen dataset labels by reference. Check `passed_restricted`, recorded draw-0 parity, exact model/revision and shared lineage. Parts A/B provide scientific context. Their joint release and numeric payloads are outside the E46 input set.
+- Freeze `image_caption` at Qwen depth 18 and Gemma depth 17, and the two matched systems (`last_caption` head and features, `caption_mean` head and features). For each target pair and draw, select the exact intersection of images with changed original caption text in both contexts versus draw 0. Expected sizes for draws 1/2 are EN–HI 103/101, EN–TE 92/89 and HI–TE 105/97. Use the two frozen source heads outside each target pair, so Bengali can serve as a source. Bengali has no alternate target caption in E07.
+- Freeze the seven primary category IDs that meet 20 known positives and 20 known negatives in every pair/draw: `body_part.n.01`, `building.n.01`, `clothing.n.01`, `furniture.n.01`, `person.n.01`, `plant.n.02`, and `sky.n.01`. Apply the existing unknown mask. Record exact memberships and support from metadata before looking at scores. If any membership or support differs, resolve the discrepancy against the cited inputs before running C2.
+- Publish only the compact shared plan under `PHASE1_ROOT/phase3/plans/e46/`. Include the references, cohort IDs, category and route order, decision bounds and code identity. Initialize the model-specific results directories before parallel writers start. C2 authenticates the numeric payloads it consumes. C1 reads metadata only.
+
+### C2. Measure paired turnover for each model
+
+- Load the six relevant E07 changed-view blocks and their six draw-0 anchors (three target contexts × two poolings). Use the stored changed-row map for draw 1/2 and join by verified image and caption identity. Verify artifact checksums, row order, caption hash, category order, source system, estimability and split before using logits. The four scores for a comparison use the same source head within one pooling system. Check an identical-view control by routing unchanged views to their exact draw-0 scores and requiring zero turnover. Report any missing or unestimable required cells as incomplete rather than changing the panel.
+- For target pair A/B and draw *k*, predict presence at probability ≥ 0.5 using the existing Stage 4 conversion. On the same known image-category cells compute **W**, the mean disagreement on A0↔Ak and B0↔Bk, and **B**, the mean disagreement on A0↔B0 and Ak↔Bk. The primary contrast is **B − W** for `caption_mean`, which is the system carried forward by the earlier pooling results. Report the complete `last_caption` reference and paired mean-minus-last differences in W, B and B − W. These are differences between two matched head-and-pooling systems.
+- Average over eligible images within each stratum, then equally over the fixed seven categories, two source heads per pair, two draws and three target pairs. Report per-pair and per-draw estimates alongside each model's aggregate. For 95% intervals, apply the existing 2,000 Stage 4 bootstrap draws over all 360 `SCREEN` image IDs. Within each resample restrict weights to each prebound cohort and known mask, and recompute the same aggregate. Share draw indices across all views, heads, categories, systems and models. Record valid draws and undefined strata.
+- Report absolute four-view error, class-stratified correct→wrong and wrong→correct rates for alternate captions per known cell in the class, and common-wrong rates on the within- and between-context edges. Include denominators. Use logit-ranking Kendall tau-b over the same images as a descriptive threshold-free diagnostic, with constant rankings marked undefined. Agreement and error need separate interpretation.
+- Reuse verified numeric arrays in memory. Write one completed, hash-pinned result per model under `PHASE1_ROOT/phase3/results/e46/<model>/` with estimates, intervals, denominators and input lineage. If a required prediction is absent, report the exact missing reference. Prefer targeted CPU recovery from the authorized E07 features and the same frozen head, with draw-0 parity retained. If a feature is missing too, pause for a scoped recovery decision. The normal path requires no GPU, new cache of logits, probe fitting, or manual annotation.
+
+#### C2.1 Notebook settings and input authentication
+
+- Use one CPU notebook, `scripts/phase3/run_e46.ipynb`, backed by `src/phase3/run_e46.py`. Supply `MODEL` and the exact `E46_PLAN = {"path": ..., "sha256": ...}` printed by the successful C1 run. Pass the same plan to both models. Keep the default `PHASE1_ROOT` unless Drive is mounted elsewhere. Use the existing pinned CPU scientific environment and a fixed worker version. The local C1 checks do not substitute for its mounted completion reference.
+- Verify the C1 marker, `body.json`, schema `phase3.e46_plan.v1`, body identity, and passed status. Check the declared cohort and system inventory, `SCREEN` role, closed-split flag and decision bounds before opening arrays. Select only this model's six prediction pairs. Authenticate the dataset's `targets.jsonl` and the Stage 4 `bootstrap.npy` using the bound manifests. Verify the original 360-image order, all cohort memberships and support, the known mask, the bootstrap file digest and raw-array digest, and the exact `(2000, 360)` integer draw matrix.
+- Read each consumed payload once per run. Check float64 logits and boolean estimability arrays against source, image and category dimensions. Map Stage 4 source slots by frozen source group and row positions by image ID. Map E07 slots by explicit source and changed-view indices. Compare source selection and candidate references, and use the original E07 audit and canonical text identity for aliases. Check that E07 and Stage 4 agree on estimability after source alignment. Invalid or unestimable required cells block the complete model result. Never score the padding or silently change the panel.
+- Assemble draws 1 and 2 in memory by copying the authenticated draw-0 rows and replacing only mapped changed rows. Require exact equality on all unchanged rows and zero threshold turnover there. Recheck that all four predictions contributing to each comparison have the fixed source head, correct caption identity and the same known target cell. Keep the full three eligible target pairs and both source heads outside each pair.
+
+#### C2.2 Numerical contract
+
+- Produce **84 required strata per system** from three target pairs × two draws × two source heads × seven categories. Preserve their identities and report counts of cohort images, known cells, known positives and known negatives. Use float64 Stage 4 sigmoid probabilities and `p >= 0.5` for decision metrics. Keep both edges of W and B separately in the stratum record. On each edge, disagreement compares the two decisions, common-wrong requires both decisions to be wrong, and absolute error averages the incorrect indicators across all four views. Within each truth class, average the two alternate-caption transition rates, using all known cells in that class as the denominator for both flip directions.
+- Compute point estimates by equal-image averaging in each stratum and equal-stratum averaging within each declared summary. Include per-pair, per-draw and overall summaries for each system. Form W, B, B − W and mean-minus-last differences using the same per-image inputs or matched summary values. Include paired absolute-error and common-wrong differences alongside turnover so C3 can distinguish stable correct decisions from stable shared errors.
+- Convert the shared image bootstrap draws to image multiplicities once. Restrict each weighted numerator and denominator to the fixed cohort and relevant known cells. Apply the same averaging rules inside every draw, then take linear 2.5th and 97.5th percentiles across valid replicates for the headline contrasts and paired error diagnostics. A draw with an undefined required stratum is undefined for that aggregate. Report valid/total draws. Mark an empty denominator undefined and preserve the frozen 20/20 observed support rule without applying it anew to resamples. Compute the four edge-wise Kendall tau-b diagnostics on the original paired images, with standard tie handling and no confidence intervals for these descriptive ranks.
+
+#### C2.3 Publication, recovery and acceptance
+
+- Publish `phase3_e46_analysis` with body schema `phase3.e46_analysis.v1` in a unique run directory under `phase3/results/e46/<model>/`. The body binds the C1 reference and identity, model fingerprint and midpoint, all consumed artifact references, worker/dependency identity, cohort/category/system inventory, bootstrap identity, checks, and the stratum and aggregate results. Include `confirm_excluded=true` and `e46_complete=false`. C3 consumes the two printed path/hash references and this compact evidence.
+- Verify the just-published marker and payload before reporting success. Each model directory is independently owned. If resuming, reuse an explicitly supplied finished reference only after verifying the same C1 plan, model and worker identity. No intermediate checkpoint is needed for the CPU arithmetic. On a missing or corrupt input, report the exact reference and affected pool/context, without publishing a passed result. If targeted recovery yields a new upstream reference, issue a newly bound C1 plan before running either model for the joint comparison.
+- Before production, check the implementation with a small deterministic fixture against direct image/edge counts and expanded bootstrap rows. Cover permuted anchor/source order, E07 aliases, threshold ties, unknown and unestimable cells, corrupt payloads and model isolation. Verify that the mean alternate-caption error change equals the difference of wrongward and rightward transition rates under the same denominator and weighting. C2 acceptance requires all 168 strata per model, verified readback and both explicit references. Production outcomes remain pending until the actual notebook runs pass.
+
+### C3. Validate and decide
+
+- Read back the C1 plan and both C2 results by explicit path and SHA-256 in a separate invocation. Check completeness, fixed support and system definitions, input identity, parity and the closed-split flag. Use the compact C2 results for synthesis and leave verified upstream logits in place.
+- Use an operational turnover floor of **5 percentage points** (one changed decision in twenty) and an equivalence margin of **±3 percentage points** for B − W. These are exploratory decision bounds to lock before examining E46 outcomes. Judge each model separately on its primary `caption_mean` contrast.
+  - **Prioritize caption-view robustness** if the lower 95% bound on W exceeds 5 points and the B − W interval is entirely within ±3 points or entirely below −3 points.
+  - **Prioritize caption-context portability** if the lower 95% bound on B exceeds 5 points and the lower bound on B − W exceeds 3 points.
+  - **Park for low turnover** if the upper bounds on W and B are both below 5 points. Other cases receive an inconclusive verdict. Mixed model verdicts remain model-specific.
+- Interpret any drop in disagreement together with absolute and common-wrong error. Treat the caption contrast as descriptive because native caption views can vary simultaneously in wording and content, and every result applies to the restricted changed-caption cohort.
+- Publish one compact decision register and readback under `PHASE1_ROOT/phase3/results/e46/synthesis/` and append the verified outcome to this plan after execution. A valid null, mixed or inconclusive result can close E46. Completion requires verified results for both models and a recorded scope decision. Post-preliminary planning starts after C3, with `CONFIRM` still closed until its own protocol is locked.
+
+#### C3.1 Notebook settings and validation
+
+- Run one shared CPU notebook, `scripts/phase3/synthesize_e46.ipynb`, backed by `src/phase3/synthesize_e46.py`. Use `PHASE1_ROOT` and the C1 reference below. Supply `C2_ANALYSES` with the exact printed `e46_analysis` path and SHA-256 for both `qwen` and `gemma`. The notebook uses both reports in the same run. The C1 reference was supplied by the user and will be authenticated on mounted Drive during C3.
+
+  ```python
+  E46_PLAN = {
+      "path": "phase3/plans/e46/20261121T082437Z-90dc1948881640ba927d00b7f1850ad2/_COMPLETE.json",
+      "sha256": "3847bf7c44208088d1280ee6c70a35ee9cfb2ad82660c69a7bee746529571ad9",
+  }
+  ```
+
+- Verify the C1 marker, body digest and plan identity. For each C2 report authenticate its marker and body, passed `phase3_e46_analysis` kind, `phase3.e46_analysis.v1` schema and correct model namespace, fingerprint and midpoint. Require the same exact C1 reference, input dataset/protocol, fixed system and decision identities, bootstrap identity, and worker fingerprint across both models. Check the C2 input references against that model's C1 binding and confirm that the six pool/context controls passed with unchanged rows accounted for. Verify `SCREEN` and `confirm_excluded=true`. Two distinct model results are required.
+- Check the exact 168 unique strata against the frozen panel and cohort grid, including source ownership, category, draw, target-pair order and matched support counts. Validate the compact overall, per-pair and per-draw summaries against their declared strata. Check finite point estimates, legal bounds and used-draw counts, and recompute point-estimate means and differences from the C2 tables. Keep the C2 intervals and their valid-draw counts. C3 performs no logit reads, fits or resampling. Missing, corrupt or incompatible results block synthesis and identify the affected reference.
+
+#### C3.2 Decision register
+
+- Apply the frozen rules above to overall `caption_mean` for each model separately, in proportion units using the C1 values `0.05` and `0.03`. Use verified two-sided 95% bounds, with equivalence requiring the entire gap interval within the closed margin. Apply strict inequalities where the rules say “exceeds” or “below.” If W, B or gap lacks a defined interval, record insufficient evidence for the decision. A defined interval that crosses a decision boundary can yield an inconclusive result.
+- The register records W, B, B − W, support and intervals for both systems and the paired system differences. Use the per-pair and per-draw rows to show the strongest qualification. Show absolute error and common-wrong differences alongside any stability result, and retain defined rank diagnostics as descriptive evidence. Report agreement between model verdicts on their shared images. Preserve differing verdicts separately without pooling them or treating the models as independent data replications.
+- State what E46 changes about the scope of the asymmetric pooling portability direction and whether caption-view robustness or caption-context sensitivity warrants follow-up. Keep the conclusion tied to the seven-category panel and three target pairs. The result is about frozen readout decisions and the two tested systems. The chosen lead is grounded in the prior pooling evidence.
+
+#### C3.3 Output and completion
+
+- Publish `phase3_e46_synthesis` with body schema `phase3.e46_synthesis.v1` and a human-readable `e46_review.md` under a unique `phase3/results/e46/synthesis/<run_id>/` directory. Bind the C1 and both C2 references, frozen decision settings, scoped verdicts and `confirm_excluded=true`. Run a fresh-process readback of the compact bundle and its three bound inputs. Print the verified synthesis path and SHA-256 and `e46_complete=true` only after readback passes. Reuse verified results by explicit reference.
+- Fixture checks should cover each decision branch and boundary, mixed model conclusions, wrong lineage or duplicate models, incomplete strata, corrupted payloads and fresh-process readback. The production completion evidence is the verified Drive synthesis reference. Append the observed decision and scope to Phase 3 then, before moving on to the post-preliminary plan.
+
+## E46 results review — 21 November 2026
+
+The supplied C3 notebook output reports a passed independent readback, `e46_complete=true` and joint verdict `caption_context_portability`. E46 closes the preliminary experimental phase. **Asymmetric pooling portability remains the lead.** E46 adds a specific follow-up question about why disagreement across caption contexts persists after the mean-pooling system improves stability across alternate captions within each context.
+
+### Decision and interpretation
+
+- **Both models cleared the frozen caption-context portability gate.** For caption-mean, Qwen's lower 95% bounds were 25.89 points for between-context disagreement and 13.18 points for the between-minus-within gap. Gemma's were 18.67 and 4.05 points. Both clear the respective 5-point and 3-point thresholds.
+- **The larger gap comes from a larger drop in within-context disagreement.** Switching from the last-caption system to the caption-mean system reduced both within- and between-context disagreement in both models. Within-context disagreement fell by 15.84 points for Qwen and 7.88 for Gemma, compared with between-context reductions of 3.21 and 4.56. The resulting gap increased by 12.63 and 3.32 points respectively.
+- **Accuracy improved alongside agreement.** Absolute error fell by 10.65 points for Qwen and 4.10 for Gemma. Common-wrong errors between contexts fell in both models. Within-context common-wrong errors fell in Qwen, while the Gemma interval spans zero.
+- **Scope for the next phase.** E46 compares matched head-and-pooling systems on the same changed-caption images. Caption content and wording can both vary. The result concerns frozen readout decisions for these seven roots and three caption-context pairs. The two models share the evaluation images. Keep `CONFIRM` closed until a separate post-preliminary protocol is locked.
+
+### Model outputs
+
+All values are percentages or percentage-point differences with 95% paired image-bootstrap intervals in brackets. All displayed intervals used 2,000 of 2,000 draws. W is within-context disagreement and B is between-context disagreement.
+
+| Model | Measure | Last-caption | Caption-mean | Mean minus last |
+|---|---|---:|---:|---:|
+| Qwen | W | 28.80 [27.76, 29.80] | 12.96 [12.14, 13.84] | −15.84 [−16.98, −14.72] |
+| Qwen | B | 30.51 [29.37, 31.64] | 27.29 [25.89, 28.67] | −3.21 [−4.73, −1.72] |
+| Qwen | B − W | 1.71 [0.67, 2.75] | 14.34 [13.18, 15.40] | +12.63 [10.99, 14.17] |
+| Qwen | Absolute error | 34.82 [33.42, 36.24] | 24.18 [22.85, 25.49] | −10.65 [−11.96, −9.35] |
+| Qwen | Common wrong within | 20.42 [19.19, 21.71] | 17.70 [16.54, 18.87] | −2.73 [−4.03, −1.46] |
+| Qwen | Common wrong between | 19.57 [18.31, 20.79] | 10.53 [9.59, 11.56] | −9.04 [−10.30, −7.76] |
+| Gemma | W | 22.97 [21.50, 24.43] | 15.09 [13.99, 16.15] | −7.88 [−9.21, −6.60] |
+| Gemma | B | 24.55 [23.17, 25.95] | 19.99 [18.67, 21.26] | −4.56 [−5.95, −3.19] |
+| Gemma | B − W | 1.58 [0.76, 2.46] | 4.90 [4.05, 5.85] | +3.32 [2.19, 4.44] |
+| Gemma | Absolute error | 24.81 [23.04, 26.56] | 20.71 [19.27, 22.16] | −4.10 [−5.33, −2.91] |
+| Gemma | Common wrong within | 13.33 [11.93, 14.85] | 13.17 [11.98, 14.38] | −0.16 [−1.29, 0.89] |
+| Gemma | Common wrong between | 12.54 [11.16, 13.96] | 10.72 [9.60, 11.88] | −1.82 [−2.90, −0.79] |
+
+The most deviant caption-mean slice was English–Telugu for Qwen, with B − W of 17.31 [15.49, 19.23] points, and Hindi–Telugu for Gemma, with 3.11 [1.98, 4.27]. These are slice estimates. The prespecified verdict uses each model's overall estimate.
+
+### Cohort support
+
+| Target pair | Draw | Paired images | Minimum known positives / negatives across the seven roots |
+|---|---:|---:|---:|
+| English–Hindi | 1 | 103 | 31 / 52 |
+| English–Hindi | 2 | 101 | 34 / 53 |
+| English–Telugu | 1 | 92 | 29 / 45 |
+| English–Telugu | 2 | 89 | 28 / 49 |
+| Hindi–Telugu | 1 | 105 | 32 / 52 |
+| Hindi–Telugu | 2 | 97 | 26 / 46 |
+
+### Output references
+
+These paths are relative to `PHASE1_ROOT`. The C3 bundle contains `e46_review.md` and the compact decision register.
+
+| Output | Completion marker | SHA-256 |
+|---|---|---|
+| C1 shared plan | `phase3/plans/e46/20261121T082437Z-90dc1948881640ba927d00b7f1850ad2/_COMPLETE.json` | `3847bf7c44208088d1280ee6c70a35ee9cfb2ad82660c69a7bee746529571ad9` |
+| C2 Qwen analysis | `phase3/results/e46/qwen/20261121T083235Z-ed178196626c4847add095981bd3ab01/_COMPLETE.json` | `b4dc9566d4c5349b213d00d7caac96c50a025c77d43311d1a033bb6b6d790386` |
+| C2 Gemma analysis | `phase3/results/e46/gemma/20261121T083303Z-4e242d1e46ec455b8e56d29d40e8c94f/_COMPLETE.json` | `878e5c4b2d312dbc31c8b18df20a305a3e865fa78fb1c9a8b2e91b876e3f4765` |
+| C3 verified synthesis | `phase3/results/e46/synthesis/20261121T084818Z-1d6dd9e4be10442c98feb042a4a64948/_COMPLETE.json` | `72170700c1a8dbd8a6fc49b2095b76a2a691364f4ee8bf134d05a98537f7e6bb` |

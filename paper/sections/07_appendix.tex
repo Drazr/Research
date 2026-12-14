@@ -1,0 +1,201 @@
+\appendix
+
+\section{Exact Prompts, Categories, and Reproducibility Details}
+\label{app:prompts}
+
+All experiments execute under deterministic greedy decoding with eager attention in \texttt{bfloat16} (\texttt{torch 2.9.1}, \texttt{transformers 4.57.6}, \texttt{scikit-learn 1.6.1}, \texttt{numpy 2.1.3}, and \texttt{safetensors 0.6.2}; zero numerical drift across repeated passes). Table~\ref{tab:app_models} summarizes the evaluated checkpoints and processor configurations.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccl@{}}
+\toprule
+\textbf{Model} & \textbf{Checkpoint Identifier} & \textbf{Revision} & \textbf{Blocks ($L$)} & \textbf{Processor Settings} \\
+\midrule
+Qwen2.5-VL-3B & \texttt{Qwen/Qwen2.5-VL-3B-Instruct} & \texttt{66285546} & $36$ & Min pixels $3{,}136$; max pixels $200{,}704$ \\
+Gemma-3-4B & \texttt{google/gemma-3-4b-it} & \texttt{093f9f38} & $34$ & Pan-and-scan disabled \\
+Aya-Vision-8B & \texttt{CohereLabs/aya-vision-8b} & \texttt{d7601ac8} & $32$ & Default processor \\
+\bottomrule
+\end{tabular}%
+}
+\caption{\textbf{Evaluated open-weight VLM checkpoints, pinned revisions, decoder depths, and vision processor settings (\S\ref{sec:models_data}).}}
+\label{tab:app_models}
+\end{table}
+
+\paragraph{Category Inventories.} \textsc{xm3600} evaluates $14$ balanced visual-presence categories mapped to WordNet synsets (Table~\ref{tab:app_cats}). External \textsc{coco-2017-Par} evaluates $201$ validation images with zero cryptographic SHA-256 overlap against \textsc{xm3600} across $6$ unambiguous mapped categories, paired with parallel \texttt{NLLB-200-distilled-600M} ($b = 4$) Hindi, Bengali, and Telugu translations verified for non-empty target-script characters.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llc|llc@{}}
+\toprule
+\textbf{Category Name} & \textbf{WordNet ID} & \textbf{\textsc{coco-Par}} & \textbf{Category Name} & \textbf{WordNet ID} & \textbf{\textsc{coco-Par}} \\
+\midrule
+Vehicle & \texttt{vehicle.n.01} & \checkmark & Sky & \texttt{sky.n.01} & --- \\
+Building & \texttt{building.n.01} & --- & Tableware & \texttt{tableware.n.01} & \checkmark \\
+Clothing & \texttt{clothing.n.01} & --- & Bag & \texttt{bag.n.01} & --- \\
+Animal & \texttt{animal.n.01} & \checkmark & Mountain & \texttt{mountain.n.01} & --- \\
+Furniture & \texttt{furniture.n.01} & \checkmark & Body part & \texttt{body\_part.n.01} & --- \\
+Food & \texttt{food.n.01} & \checkmark & Person & \texttt{person.n.01} & \checkmark \\
+Body of water & \texttt{body\_of\_water.n.01} & --- & Plant & \texttt{plant.n.02} & --- \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Fixed $14$-category inventory evaluated on \textsc{xm3600} and the $6$ unambiguously mapped categories in \textsc{coco-2017-Par}.}}
+\label{tab:app_cats}
+\end{table}
+
+\paragraph{Canonical Prompt Templates.} Every image-first binary query omits the caption block in the image-only baseline and omits the auxiliary cue line in neutral prompts:
+
+\begin{center}
+\fcolorbox{igSlate!45}{igBg}{%
+\parbox{0.93\textwidth}{\raggedright\small\ttfamily
+Identify categories present in the supplied image.\\
+Allowed categories (ID = name): vehicle.n.01 = vehicle; \dots\\
+Caption:\\
+<caption text>\\
+Auxiliary cue: <category> = <present|absent>.\\
+Is the category "<category>" present in the image? Reply with exactly Yes or No.
+}}
+\end{center}
+
+\noindent Multi-label joint reporting replaces the binary question with: \textit{``Which category IDs are present in the image? Reply with a JSON array of category IDs only, in the listed order. Use [] if none are present.''} (up to $256$ generated tokens).
+
+\section{Exploratory \textsc{screen} Neutral and Contradictory Breakdown}
+\label{app:screen_full}
+
+Table~\ref{tab:app_screen} reports the full per-language and image-only behavioral baselines on exploratory \textsc{screen} ($n = 360$ images), alongside midpoint visual-encoder probe drops ($\Delta_{\text{vis}}$), strict joint JSON formatting rates, contradictory output AUROC, conditional flip rates, and midpoint cue-invariant probe AUROC.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Lang / Cond.} & \textbf{Neutral AUROC} & \textbf{Visual Drop ($\Delta_{\text{vis}}$)} & \textbf{Strict Joint Fmt.} & \textbf{Contra.\ AUROC} & \textbf{Cond.\ Flip Rate} & \textbf{Midpoint Probe AUROC} \\
+\midrule
+\textbf{Qwen} & \texttt{bn} & $0.9515$ & $-0.0332$ & $0.0139$ & $0.623$ & $0.053$ & $0.830$ \\
+\textbf{Qwen} & \texttt{en} & $0.9515$ & $-0.0330$ & $0.0083$ & $0.515$ & $0.035$ & $0.836$ \\
+\textbf{Qwen} & \texttt{hi} & $0.9518$ & $-0.0334$ & $0.0194$ & $0.614$ & $0.047$ & $0.830$ \\
+\textbf{Qwen} & \texttt{te} & $0.9472$ & $-0.0288$ & $0.0222$ & $0.586$ & $0.025$ & $0.827$ \\
+\textbf{Qwen} & Image-only & $0.9476$ & \multicolumn{1}{c}{---} & $0.0278$ & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} \\
+\midrule
+\textbf{Gemma} & \texttt{bn} & $0.9424$ & $-0.0234$ & $0.0000$ & $0.886$ & $0.074$ & $0.942$ \\
+\textbf{Gemma} & \texttt{en} & $0.9438$ & $-0.0248$ & $0.0000$ & $0.848$ & $0.082$ & $0.940$ \\
+\textbf{Gemma} & \texttt{hi} & $0.9447$ & $-0.0257$ & $0.0000$ & $0.880$ & $0.078$ & $0.946$ \\
+\textbf{Gemma} & \texttt{te} & $0.9424$ & $-0.0234$ & $0.0000$ & $0.875$ & $0.095$ & $0.941$ \\
+\textbf{Gemma} & Image-only & $0.9411$ & \multicolumn{1}{c}{---} & $0.0028$ & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} \\
+\midrule
+\textbf{Aya} & \texttt{bn} & $0.8900$ & \multicolumn{1}{c}{---} & $0.4806$ & $0.522$ & $0.457$ & $0.854$ \\
+\textbf{Aya} & \texttt{en} & $0.9022$ & \multicolumn{1}{c}{---} & $0.4250$ & $0.471$ & $0.585$ & $0.860$ \\
+\textbf{Aya} & \texttt{hi} & $0.8953$ & \multicolumn{1}{c}{---} & $0.4111$ & $0.526$ & $0.442$ & $0.859$ \\
+\textbf{Aya} & \texttt{te} & $0.9046$ & \multicolumn{1}{c}{---} & $0.5472$ & $0.449$ & $0.615$ & $0.852$ \\
+\textbf{Aya} & Image-only & $0.8912$ & \multicolumn{1}{c}{---} & $0.4750$ & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} & \multicolumn{1}{c}{---} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{\textbf{Full exploratory \textsc{screen} ($n = 360$) neutral and contradictory-cue behavioral summary (\S\ref{sec:behavior}).} On Qwen, consistent cues achieve $0.974$ (\texttt{bn}), $0.988$ (\texttt{en}), $0.973$ (\texttt{hi}), and $0.972$ (\texttt{te}) constrained AUROC alongside $16.9\%$, $16.4\%$, $19.1\%$, and $13.1\%$ strict binary format compliance.}
+\label{tab:app_screen}
+\end{table}
+
+\FloatBarrier
+
+\section{Four-Depth Localization and Unembedding Geometry}
+\label{app:depth_geom}
+
+Table~\ref{tab:app_depth} details layer-wise linear decodability across relative decoder depths $d \in \{L/4, L/2, 3L/4, L\}$ on balanced exploratory \textsc{screen} activations ($\mathbf{h}_d$) for cue-invariant visual truth, cue polarity, and contradictory-versus-consistent conflict detection.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Layer $d$} & \textbf{Truth Probe AUROC ($95\%$ CI)} & \textbf{Cue Polarity AUROC} & \textbf{Conflict Det.\ AUROC} \\
+\midrule
+Qwen ($L = 36$) & $9$ ($L/4$) & $0.781$ $[0.747, 0.814]$ & $1.000$ & $0.544$ \\
+Qwen ($L = 36$) & $18$ ($L/2$) & $0.827$ $[0.796, 0.856]$ & $1.000$ & $0.662$ \\
+Qwen ($L = 36$) & $27$ ($3L/4$) & $0.956$ $[0.940, 0.971]$ & $1.000$ & $0.947$ \\
+Qwen ($L = 36$) & $36$ ($L$) & $0.949$ $[0.931, 0.965]$ & $1.000$ & $0.937$ \\
+\midrule
+Gemma ($L = 34$) & $9$ ($L/4$) & $0.836$ $[0.805, 0.864]$ & $1.000$ & $0.532$ \\
+Gemma ($L = 34$) & $17$ ($L/2$) & $0.941$ $[0.921, 0.958]$ & $1.000$ & $0.910$ \\
+Gemma ($L = 34$) & $26$ ($3L/4$) & $0.943$ $[0.925, 0.959]$ & $1.000$ & $0.911$ \\
+Gemma ($L = 34$) & $34$ ($L$) & $0.945$ $[0.925, 0.961]$ & $1.000$ & $0.912$ \\
+\midrule
+Aya ($L = 32$) & $8$ ($L/4$) & $0.852$ $[0.822, 0.882]$ & $0.994$ & $0.551$ \\
+Aya ($L = 32$) & $16$ ($L/2$) & $0.863$ $[0.835, 0.890]$ & $1.000$ & $0.713$ \\
+Aya ($L = 32$) & $24$ ($3L/4$) & $0.904$ $[0.880, 0.926]$ & $1.000$ & $0.862$ \\
+Aya ($L = 32$) & $32$ ($L$) & $0.907$ $[0.884, 0.929]$ & $1.000$ & $0.865$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Balanced \textsc{screen} four-depth probing curves (\S\ref{sec:localization}).} Norm-weighted unembedding alignment ratios $R_{\text{cue/truth}}$ at final block $L$ are $4.8278$ (Aya), $4.2050$ (Qwen), and $2.3291$ (Gemma).}
+\label{tab:app_depth}
+\end{table}
+
+\FloatBarrier
+
+\section{Midpoint ($L/2$) Rescue Outcomes on \textsc{screen}}
+\label{app:rescue}
+
+Table~\ref{tab:app_c1} summarizes exploratory midpoint ($L/2$) activation interventions selected on \textsc{dev} and evaluated against matched-norm orthogonalized random controls ($R_{\text{ctrl}}$, $5\%$ \texttt{bfloat16} norm tolerance) on \textsc{screen}.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Model ($L/2$, Selected Recipe)} & \textbf{Lang} & \textbf{$\Delta\text{AUROC}$ ($95\%$ CI)} & \textbf{Spec.\ vs.\ $R_{\text{ctrl}}$ ($95\%$ CI)} & \textbf{$\Delta\text{PosRec}$} & \textbf{Neutral Safety ($95\%$ CI)} & \textbf{Unmatched} \\
+\midrule
+\textbf{Aya} ($16$, Combined $\alpha = 8, r = 4$) & \texttt{bn} & $+0.059$ $[+0.050, +0.069]$ & $+0.070$ $[+0.039, +0.101]$ & $-0.001$ & $-0.014$ $[-0.027, -0.002]$ & $0$ \\
+\textbf{Aya} & \texttt{en} & $+0.068$ $[+0.059, +0.077]$ & $+0.074$ $[+0.043, +0.105]$ & $-0.001$ & $-0.013$ $[-0.026, +0.000]$ & $0$ \\
+\textbf{Aya} & \texttt{hi} & $+0.078$ $[+0.068, +0.088]$ & $+0.084$ $[+0.055, +0.115]$ & $-0.001$ & $-0.005$ $[-0.018, +0.006]$ & $0$ \\
+\textbf{Aya} & \texttt{te} & $+0.088$ $[+0.078, +0.098]$ & $+0.071$ $[+0.042, +0.101]$ & $+0.001$ & $-0.012$ $[-0.024, +0.001]$ & $0$ \\
+\midrule
+\textbf{Qwen} ($18$, Truth steer $\alpha = 2$) & \texttt{bn} & $+0.001$ $[-0.001, +0.002]$ & $+0.000$ $[-0.004, +0.005]$ & $+0.000$ & $+0.000$ $[-0.001, +0.002]$ & $0$ \\
+\textbf{Qwen} & \texttt{en} & $+0.001$ $[-0.000, +0.003]$ & $-0.000$ $[-0.005, +0.005]$ & $+0.000$ & $-0.001$ $[-0.003, +0.001]$ & $1$ \\
+\textbf{Qwen} & \texttt{hi} & $+0.000$ $[-0.001, +0.002]$ & $-0.002$ $[-0.007, +0.004]$ & $+0.000$ & $-0.001$ $[-0.003, +0.001]$ & $0$ \\
+\textbf{Qwen} & \texttt{te} & $-0.000$ $[-0.002, +0.002]$ & $-0.002$ $[-0.007, +0.003]$ & $+0.000$ & $+0.000$ $[-0.002, +0.003]$ & $4$ \\
+\midrule
+\textbf{Gemma} ($17$, Cue ablate $r = 1$) & \texttt{bn} & $+0.001$ $[-0.002, +0.004]$ & $+0.000$ $[-0.012, +0.013]$ & $-0.045$ & $-0.001$ $[-0.005, +0.002]$ & $0$ \\
+\textbf{Gemma} & \texttt{en} & $+0.001$ $[-0.002, +0.003]$ & $+0.005$ $[-0.004, +0.014]$ & $-0.007$ & $-0.001$ $[-0.005, +0.003]$ & $1$ \\
+\textbf{Gemma} & \texttt{hi} & $+0.001$ $[-0.002, +0.003]$ & $+0.001$ $[-0.008, +0.011]$ & $-0.024$ & $-0.002$ $[-0.007, +0.002]$ & $0$ \\
+\textbf{Gemma} & \texttt{te} & $+0.002$ $[-0.001, +0.004]$ & $+0.004$ $[-0.005, +0.014]$ & $-0.029$ & $-0.001$ $[-0.005, +0.003]$ & $1$ \\
+\bottomrule
+\end{tabular}%
+}
+\caption{\textbf{Exploratory midpoint ($L/2$) activation intervention outcomes on \textsc{screen} (\S\ref{sec:rescue}).} Random controls enforce a $5\%$ \texttt{bfloat16} realized norm tolerance; Qwen $L/2$ shows near-zero downstream survival ($+0.000$ to $+0.001$) and Aya $L/2$ violates the $-0.010$ neutral safety threshold.}
+\label{tab:app_c1}
+\end{table}
+
+\FloatBarrier
+
+\section{Preregistered \textsc{confirm} Ledger and Conflict Detection Bounds}
+\label{app:confirm_ledger}
+
+Following collection onset on Aya's neutral arm, a post-lock amendment omitted the consistent-cue arm and restricted generation to a single token across \textsc{confirm}, shifting two-arm conflict detection from contradictory versus consistent cues to contradictory versus neutral prompts across all $36$ preregistered Family H1 components ($n = 720$ images, $20{,}000$ paired bootstrap draws, Bonferroni $\alpha = 0.05/3$). Table~\ref{tab:app_confirm_conf} compiles all $12$ two-arm conflict-detection adjusted lower bounds alongside Qwen's unconfirmed held-out selective-abstention test.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Model} & \texttt{en} Adj.\ LB & \texttt{hi} Adj.\ LB & \texttt{bn} Adj.\ LB & \texttt{te} Adj.\ LB \\
+\midrule
+\textbf{Qwen} & $0.7952$ & $\mathbf{0.8195}$ & $\mathbf{0.8298}$ & $\mathbf{0.8178}$ \\
+\textbf{Gemma} & $0.6787$ & $0.6167$ & $0.6236$ & $0.6109$ \\
+\textbf{Aya} & $0.6336$ & $0.6526$ & $0.6143$ & $0.5780$ \\
+\midrule
+\multicolumn{5}{@{}p{0.78\textwidth}@{}}{%
+\textbf{Qwen Two-Arm Selective Abstention (Unconfirmed):} Bengali adjusted lower bound $-0.0471$, paired neutral-error difference $-0.00055$ ($95\%$ CI $[-0.00286, +0.00268]$), retained positive-erasure difference $+0.0375$.} \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Held-out \textsc{confirm} two-arm conflict-detection Bonferroni-adjusted lower bounds ($\ge 0.80$ gate in bold) and Qwen selective abstention outcome (\S\ref{sec:localization}, \S\ref{sec:diagnostics}).}}
+\label{tab:app_confirm_conf}
+\end{table}
+
+\FloatBarrier

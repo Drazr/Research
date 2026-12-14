@@ -15,7 +15,11 @@ RULE='converged-lbfgs-budget-extension.v1'
 
 def _source_proof():
     repo=Path(__file__).resolve().parents[2]
-    old=subprocess.check_output(['git','show',BASE+':src/stage3/engine.py'],cwd=repo)
+    bundled=repo/'src/stage3/_legacy_engine_91c5131.txt'
+    if bundled.is_file():
+        old=bundled.read_bytes()
+    else:
+        old=subprocess.check_output(['git','show',BASE+':src/stage3/engine.py'],cwd=repo)
     check(hashlib.sha256(old).hexdigest()==OLD_ENGINE,'Unrecognized legacy numerical implementation')
     old=old.replace(b'\r\n',b'\n')
     new=Path(__file__).with_name('engine.py').read_bytes().replace(b'\r\n',b'\n')

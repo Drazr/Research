@@ -1,0 +1,24 @@
+{
+  "P3_SCORES": {
+    "gemma": {
+      "sha256": "8cc9234c04061bbce8ff891fa98062528eca40ff45c197af54b3e7af62d438e9",
+      "path": "postlim/p3/p3_scores/2156d831a6436ac88b4042c20c67969752a599640fe126141762cdf5eb6540b0/20261122T181736Z-93e5d576994c4f0b99f2f4cc3c302468/_COMPLETE.json"
+    },
+    "qwen": {
+      "sha256": "3afaa3db2eb97eda173cf0c1a7b8c59078c96e65351801839d6050b77b680b5b",
+      "path": "postlim/p3/p3_scores/931b090f4f42bb350b75eb8f4f3d6d68a9e3bc2ecf6c08e4bea271a2ab1bbebb/20261122T173721Z-cda8fff3af0f4d4dbb47a4936d0c5f9d/_COMPLETE.json"
+    },
+    "aya": {
+      "sha256": "4ad2b74f6be6f74f567dd8d23986ce38094de6c89ff60408aae959d7df4aa284",
+      "path": "postlim/p3/p3_scores/655f0c24e6ccb468c4e5939b5d5a893685e0f462cb0ad2c81e6a43d60fef4550/20261122T192429Z-920a13bac55e4f4690af49830c1bec48/_COMPLETE.json"
+    }
+  },
+  "P3_COHORT": {
+    "sha256": "f57eaf831cada8a2d95b23f1df04183247dc3e9bf1c92eab431172d79fa47a59",
+    "path": "postlim/p3/p3_cohort/4e9c428968f497f8d2b6c241a3425b434360b6e38d80a9e06754d1f67db7b2ae/20261122T193257Z-cf0a8d609352431e9fa17c69eeb4016a/_COMPLETE.json"
+  },
+  "P3_LOCK": {
+    "sha256": "388bf3fefc71a5445bd10d80551e2e2d70660f064a5bcdd2fce055365c4c56fc",
+    "path": "postlim/p3/p3_lock/61188952b9e672870e3475783bcf73edba8ad87f87b9736563f437e33e679593/20261122T170007Z-e6a0056edc7c4569a2c6653c4d75afa3/_COMPLETE.json"
+  }
+}

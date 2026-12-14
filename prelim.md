@@ -1,115 +1,6 @@
-# G9-Q6 preliminary designs: initial set and later reserve
+# G9–Q6 preliminary experiment catalog
 
-Prepared 14 November 2026 from [M1.md](M1.md), [M2.md](M2.md) and the ongoing G9-Q6 formulations in [research.md](research.md).
-
-**Purpose:** discover reproducible, interpretable phenomena; determine which directions merit further preliminary work; and learn which questions are answerable with the released data. The first set can leave several strong directions open. It does not select a winning explanation in advance.
-
-**Reviewed 14 November 2026. The strict initial set contains 12 experiment families: E01-E05, E14, E19 and E24-E28.** Each has an a-priori G9-Q6 question and a comparison that can be fixed without assuming an outcome from E01-E04. There are also **15 reserved later-preliminary families**, an uncounted G0 validity gate, and the uncounted E16 selection/reporting guard. The previous catalog mixed these phases; the review below corrects that assignment.
-
-**Five additions are genuinely new: E24-E28.** E05, E14 and E19 are revised existing designs made independent of outcome triggers, not new additions. All original IDs remain traceable. There are 27 counted families across both phases; layers, routes, seeds, category pairs and minor variants remain within families. A distinct analysis can reuse predictions and need no extra VLM inference; it is not another independent replication.
-
-**Phase 1 status.** Six experiments were completed (E01–E04, E19 and E25), and G0 passed as a separate validity gate. The other six initial designs and all 15 reserve designs remain unrun. See [the Phase 1 results review](phase1.md#phase-1-results-review--19-november-2026). No human annotation, semantic validation, new image/caption collection or new gold dataset is required.
-
-## 1. Exact research scope
-
-- **Q6:** can another context's readout be incompatible while category information remains accessible to a readout fitted within the target context?
-- **G9:** how do category discrimination, readout portability and probability/correctness reliability relate?
-- **Languages:** English, Hindi, Bengali and Telugu throughout. They share image-presence labels; they do not have separate translated visual gold.
-- **Models:** one Qwen open VLM checkpoint and one Gemma open VLM checkpoint for the first reference comparison. Record exact checkpoint/revision, processor and chat-template configuration before inference; no specific version is presumed here. Analyze them separately, then compare patterns. Different outcomes can support a bounded model-family question rather than automatically invalidate a direction.
-- **Targets:** the released 25 broad category-presence bits, with invalid cells masked. This phase predicts category presence through diagnostic readouts. It does not require generated captions or a VLM's natural-language judgments. G9 correctness targets, where used, are correctness of those diagnostic category decisions.
-- **Excluded:** G7's joint generation/reporting study, the standby questions as independent projects, native answer-quality scoring, translated question construction, mention extraction, cultural/OCR/instance/relation gold, activation patching, steering, model editing and base-VLM training.
-
-The input condition is **a real image plus an independently written original caption**, not a semantically equivalent translated question. Outcomes can identify context-dependent accessibility/compatibility and useful follow-up paths. They cannot by themselves explain a pure language-only benchmark penalty, prove missing visual knowledge or establish causal use of a decoded feature.
-
-## 2. Shared concrete protocol
-
-### 2.1 Released data and immutable image-group partitions
-
-Use the original XM3600 captions and images with the shared [annotation CSV](https://github.com/uriberger/cross_lingual_diff_in_descs/blob/main/data/xm3600_annotation.csv). The [annotation repository](https://github.com/uriberger/cross_lingual_diff_in_descs#object-mentions-dataset) distinguishes original captions from English translations; do not accidentally use its non-English `caption` field as native text when that field contains the English translation. Prefer the original XM3600 release; the original-text field in derived records is `orig`. Bengali/Telugu derived mention synsets are unnecessary.
-
-The planning audit used the previously reviewed Git blob `6b99def06a621c570edf074c26741868a4df7353`, checked its Git content hash, and found the expected 3,600 image rows/25 roots. This is a reproducibility/data-integrity check, not fresh human verification of annotation correctness.
-
-Default partitions are already deterministically defined at **image level**:
-
-| Partition | Images | Allowed role |
-|---|---:|---|
-| FIT | 2,160 | Readout fitting, feature statistics, source PCA, training anchors and inner cross-fitting |
-| DEV-S | 180 | Declared source/target model, feature, layer and mapping selection |
-| DEV-C | 180 | Probability calibration and source confidence-policy fitting |
-| SCREEN | 360 | Reusable exploratory evaluation for this and later preliminary rounds |
-| CONFIRM | 720 | Untouched later confirmation after a focused question/protocol is fixed |
-
-Assignment rule: canonicalize each hexadecimal image ID to 16 lowercase characters; sort IDs by the bytes of `SHA256("G9Q6-first-set-20261114-v1" + "|" + image_id)`; allocate the contiguous blocks in the table order. The seed is fixed before model results and is not re-rolled for a favorable effect. All captions, languages, input variants and image partners inherit the image's partition. Repeated captions never become independent train/test images. Existing label counts can define support before outcomes are observed; no model features or predictions from CONFIRM are accessed during preliminary work.
-
-If the released images/original four-language records are incomplete in an implementation, G0 first defines the common valid-image intersection and logs exclusions, then recomputes a versioned split **before any model scores**. Do not silently apply the audited 3,600-row counts to a smaller collection. The partition proportions are a concrete initial default, not a statistical-power guarantee.
-
-### 2.2 Support, masks and what counts as estimable
-
-Keep all 25 targets in the data manifest. A classifier requiring two classes is not fitted when FIT lacks one. Low-support estimates remain explicitly descriptive or undefined; they are not set to zero. The primary macro cohort is fixed from released labels before model outputs: at least 20 known positive and 20 known negative images in FIT and SCREEN, and at least 10 of each in DEV-S and DEV-C. This is a minimum reporting rule, not proof of adequate precision. Per-stratum/correctness analyses have additional support requirements.
-
-The automatic audit gives **14 primary categories** under this split. Positive counts below are shared by all four language arms; full negative/unknown counts are in the planning audit. No category is removed from the release or declared scientifically unimportant.
-
-| Category | FIT + | DEV-S + | DEV-C + | SCREEN + | Primary cohort |
-|---|---:|---:|---:|---:|---|
-| vehicle.n.01 | 421 | 38 | 30 | 72 | Yes |
-| timepiece.n.01 | 34 | 4 | 2 | 1 | Low-support secondary |
-| electronic_equipment.n.01 | 114 | 12 | 6 | 19 | Low-support secondary |
-| plaything.n.01 | 72 | 6 | 6 | 5 | Low-support secondary |
-| building.n.01 | 884 | 83 | 77 | 147 | Yes |
-| clothing.n.01 | 765 | 58 | 54 | 112 | Yes |
-| animal.n.01 | 289 | 19 | 35 | 45 | Yes |
-| writing_implement.n.01 | 11 | 2 | 0 | 3 | Low-support secondary |
-| kitchen_utensil.n.01 | 54 | 11 | 3 | 16 | Low-support secondary |
-| furniture.n.01 | 698 | 55 | 43 | 135 | Yes |
-| food.n.01 | 397 | 33 | 28 | 74 | Yes |
-| musical_instrument.n.01 | 27 | 5 | 2 | 8 | Low-support secondary |
-| weapon.n.01 | 30 | 3 | 5 | 4 | Low-support secondary |
-| sun.n.01 | 51 | 5 | 5 | 10 | Low-support secondary |
-| jewelry.n.01 | 61 | 3 | 9 | 10 | Low-support secondary |
-| body_of_water.n.01 | 342 | 32 | 34 | 57 | Yes |
-| plant.n.02 | 1109 | 97 | 109 | 182 | Yes |
-| hand_tool.n.01 | 13 | 0 | 0 | 3 | Low-support secondary |
-| sky.n.01 | 822 | 79 | 79 | 138 | Yes |
-| tableware.n.01 | 248 | 17 | 14 | 48 | Yes |
-| bag.n.01 | 166 | 12 | 12 | 33 | Yes |
-| home_appliance.n.01 | 45 | 3 | 1 | 4 | Low-support secondary |
-| mountain.n.01 | 294 | 25 | 25 | 59 | Yes |
-| body_part.n.01 | 988 | 71 | 79 | 147 | Yes |
-| person.n.01 | 911 | 77 | 66 | 135 | Yes |
-
-Image `6a20677eee04fd08` has `plant.n.02 = 4` and falls in SCREEN in this split. That one category cell is unknown, not positive, negative or a count. Mask it consistently across languages and methods. Multiplicity/co-occurrence calculations that require a complete vector must exclude an incomplete vector or explicitly use a known-cell definition; do not silently infer the missing bit. Negative labels follow the released blank-cell convention and remain fallible.
-
-All method comparisons use the **same known image-category cells**. An aggregate whose membership changes must show the changed support and a matched-cohort companion. In subgroup or correctness analyses, require at least 20 of each relevant outcome class for an inferential summary; otherwise show counts and mark the result insufficiently resolved. These thresholds are conservative reporting gates, not claims of power.
-
-### 2.3 Fixed context, feature and readout definitions
-
-For the default context, put the image before the unchanged original caption in the checkpoint's native chat template. A shared neutral field label such as `Caption:\n` is identical across languages; no category question, native verbalizer, answer, root label or image-category target is included. At the default site, extract the state at the **last actual caption-content token**, before any appended assistant-generation boundary. Store token spans and masks from the processor so punctuation, image and role tokens are not silently mixed. E04 tests other declared sites. E24 is the declared input-order exception and always uses a common terminal position after both modalities, not the default last-caption site.
-
-Use four fixed decoder depths `ceil(L/4), ceil(L/2), ceil(3L/4), L`, deduplicated for the checkpoint; `L` is its decoder block count. All four E01 profiles are reported. Additional initial tests with a single primary depth use the fixed midpoint `ceil(L/2)`, avoiding an outcome-selected depth. Record a consistent block-output residual-stream hook: do not silently treat a final-normalized state as equivalent to earlier unnormalized states. E02 adds exposed visual-encoder/projector features; these are distinct sites, not assumed to have the same dimension or to be language-conditioned. Model runs use evaluation mode and a fixed processor policy. No gold answer is teacher-forced into any measured state.
-
-Choose one released caption per image/language by a fixed hash of image ID, language and caption index (draw key 0). E07 uses draw keys 1 and 2 as additional selections; a repeated choice is recorded, not invented into a new caption. Keep the same image population and image weighting. Caption indices across languages have no translation meaning.
-
-The default readout has 25 independent sigmoid outputs, **not a 25-way softmax**. Fit unweighted binary logistic loss with L2 regularization and an intercept on known FIT cells. Standardize features from source FIT only, with a fixed numerical variance floor. A shared inverse-regularization grid `C ∈ {0.01, 0.1, 1, 10}` is selected per source/depth on DEV-S primary-cohort macro AUROC; use a deterministic tie rule favoring stronger regularization. Log convergence failures. Do not add class weighting silently: it changes the probability target's effective training prior.
-
-A source-trained system includes its scaler, depth/site choice and head. Applying it to a target context keeps those fixed unless a card explicitly defines adaptation. Target-trained heads are ordinary supervised comparators, not an oracle upper bound. The primary threshold is 0.5; threshold-tuned outcomes, if added, are separately labeled.
-
-When a card adds caption or language views, each independent image keeps its declared total loss weight, and sample weights must have the same total across matched arms. Preserve the loss/L2 normalization convention as well as C: multiplying view rows while silently increasing effective training weight changes regularization. Intercepts are unpenalized unless explicitly declared otherwise. Record actual solver objectives and normalization during implementation.
-
-### 2.4 Different measurements and their events
-
-For known category bit `y`, let `p` be the presence score and `d = 1[p >= 0.5]` the diagnostic decision. Presence calibration concerns `p` versus `y`. Correctness confidence concerns the separate event `z = 1[d == y]`; `c = p` for a positive decision and `c = 1-p` for a negative decision, hence `max(p,1-p)` under that 0.5 rule. A learned correctness head predicts `z`, not presence. None of these is a verified free-caption hallucination score or the base VLM's self-reported confidence.
-
-Record per-category AUROC and average precision for discrimination, Brier score and binary log-loss for probabilities, and sensitivity/specificity plus F1 or balanced accuracy for thresholded decisions. Include FIT-prevalence probability and always-absent decision references. Log-loss uses a fixed numerical clipping convention. ECE/reliability diagrams are descriptive complements, not the sole calibration evidence. Macro summaries over the fixed primary cohort are primary; micro/low-support summaries cannot replace them. AUPR/AP and correctness detection depend on their respective event prevalences.
-
-For transfer discrimination use `gap(s,t,k,l) = D(t,t,k,l) - D(s,t,k,l)` at a matched site/depth and identical target cells. For loss scores state the direction explicitly, e.g. `NLL(s,t) - NLL(t,t)`. Show absolute values as well as differences; a tiny penalty preserving a poor baseline is not strong performance. Never compare Qwen and Gemma raw feature coordinates directly.
-
-### 2.5 Uncertainty, exploratory reuse and result integrity
-
-Use paired image-group resampling for method/language differences, retaining all relevant predictions/views of a sampled image together. A concrete default is 2,000 bootstrap draws with 95% intervals; these are exploratory uncertainty summaries, not a substitute for effect size or automatic confirmation after a large search. Undefined one-class draws stay undefined with their valid-draw count reported; do not fabricate an AUROC of zero. E23 uses disjoint image-pair clusters for its primary within-category paired contrast.
-
-The initial-set report contains all declared route/depth/category results, unsuccessful variants and support failures. A technical support failure means unavailable, not scientific evidence against a direction. If formal multiple hypothesis tests are added, define the comparison family and adjustment before interpreting its selected extrema. Cross-category correlations and shared images mean the 16 grid cells and repeated captions are not independent replicates. Convex-head optimizer seeds are not new independent evidence; nonlinear/mixture fitting variation and existing-caption variation should be named separately.
-
-SCREEN is explicitly exploratory and reusable for choosing later preliminary questions. Findings identified from it remain exploratory even with narrow resampling intervals. DEV-S chooses fitted systems; DEV-C calibrates them; SCREEN does not quietly become another tuning set without a logged new preliminary version. **CONFIRM remains closed** until the later focused study's protocol is fixed. No acceptance criterion guarantees a publication or global novelty.
+The cards describe the tests, comparisons and interpretation criteria. See [the shared protocol and source index](P1.md#preliminary-experiment-reference) and the historical [Phase 1](phase1.md), [Phase 2](phase2.md) and [Phase 3](phase3.md) records for execution and results.
 
 ## 3. G0: automatic validity gate — not counted as an experiment
 
@@ -120,79 +11,6 @@ SCREEN is explicitly exploratory and reusable for choosing later preliminary que
 - Check processor/token-span alignment, deterministic repeated features, feature shapes and attention visibility. A visual prefix with no access to later text should not acquire unexplained language differences; a model with a different visibility pattern must be documented rather than forced into that expectation.
 - Fit prior/constant references and three fixed within-partition whole-vector label permutations, shared across languages and carrying masks with their vectors. This is an image-level random-target control adapted from M1, not the original word-type selectivity test. Under imbalance, high accuracy can be trivial; inspect discrimination against its appropriate null and fitting/evaluation behavior.
 - If a control suggests identity leakage, label leakage, wrong token extraction, one-class fitting or an optimizer failure, stop substantive interpretation and repair the automatic pipeline. No image review or new human semantic judgments are a repair step.
-
-## 4. Design review: what qualifies for the initial set
-
-The review used each G9-Q6 question and the methods in M1/M2, not assumed model results. Initial membership requires: a substantive pre-result question; a fixed, interpretable comparison; valid released-data targets; no new human work; and a distinct decision beyond a renamed metric, seed or parameter variant. A dependency on an already specified feature extraction or head fit is an **execution dependency**, not an assumed favorable result. An unavailable input serialization or insufficient released-label support is a technical eligibility gate, not a positive scientific result.
-
-Among preplannable studies, the initial set emphasizes broad discovery contrasts. Tailored repairs, localization of an observed pattern and higher-complexity explanatory readouts remain in the later reserve. Their later status is a design choice about what uncertainty to address next, not a claim that science forbids preplanning them. Basic per-category/length summaries and caption-repeat checks can accompany initial reporting without being inflated into more independent experiments. No strong outcome or cross-language deficit is assumed.
-
-### 4.1 Review decisions and corrections
-
-| Review finding | Decision |
-|---|---|
-| The original 23-card catalog included result-triggered branches under a first-set title | Separate 12 strict initial families from 15 later-preliminary families; keep all original IDs |
-| Capacity, common-rule fitting and usable confidence are core G9-Q6 references even before a gap exists | Reframe E05, E14 and E19 as initial tests; count them as existing designs, not additions |
-| E16 audits how existing depth profiles are selected | Make it an uncounted shared reporting guard; preserve its card for traceability |
-| Input-order changes are confounded if one arm is read before the image | E24 uses the same terminal boundary AFTER both inputs; unsupported/rewritten serializations are unavailable |
-| E01 refits at each depth and never applies a head across depth | E26 tests this distinct same-input portability question without fitting alignment maps |
-| Similar aggregate results need not refer to the same failed images | Add E25 with fixed-head paired errors, label-stratified references and explicit low-error limits; disclose reused predictions |
-| Changing both train and test caption selections differs from adding training views at fixed evaluation | E27 varies training-view diversity; retain E07 as a later caption-dependence study, with ordinary repeat checks available earlier |
-| More rows can silently alter regularization or independent-sample claims | Keep equal total image weight and the same loss/L2 convention in E14/E27; duplicate-row weighting is an uncounted equivalence control |
-| Co-occurrence stratification alone does not test readout extrapolation to an unsupported fitting combination | E28 changes head-training support under matched image counts/priors and familiar-only selection; do not call the VLM unexposed |
-| Nonlinear heads can accidentally add cross-category sharing and site selection | E05 uses independent category heads, a common reduced input, a fixed midpoint, explicit tuning/seeds and a full-linear reference |
-| An intercept change and joint slope/intercept refitting are different | E14 includes a fixed-slope offset control; only that control mechanically preserves per-category ranking |
-| Calibration and confidence ranking were conflated in the initial E19 | Make raw source confidence the initial policy; defer E17 correction comparisons; positive temperature alone cannot improve within-category ranking |
-| A decoder's reported last hidden state can include a final normalization absent at earlier depths | Log consistent residual-stream hooks and actual modality visibility before interpreting profiles |
-| Derived error labels, optional description lengths and reused image pairs can introduce less visible estimation leakage | E08 error targets are cross-fitted; E06 coding uses prefix-only hyperparameter selection; E23 does not pool cross-category pairs as independent |
-| Some proposed interpretations would require mention, relation, native assertion or causal-use gold | Retain only image-category claims and explicit context/measurement limits; no new manual validation |
-
-All initial families cover English, Hindi, Bengali and Telugu and both model families where technically supported. E28 has a preselected category-pair cohort rather than all 25 targets. All cards use the shared split/masks; the same 720 CONFIRM images remain closed. This is a design review, not measured evidence that a direction is promising or novel.
-
-### 4.2 Remaining initial catalog
-
-These six initial designs remain unrun. The other six are listed under [Phase 1](#51-phase-1). The result review found no unrun family whose defining contrast was already answered. Keep related families available for later prioritization, especially where they change the supervision, input, readout, or evaluation question.
-
-| ID | Initial experiment family | Provenance | A-priori reason |
-|---|---|---|---|
-| E05 | Accessibility under different probe capacities | revised existing card | Readout-family dependence is inherent in a claim about accessible information, before observing failure. |
-| E14 | Shared, context-offset and context-specific category heads | revised existing card | Shared visual gold makes a common decision rule versus context-specific rules an a-priori question. |
-| E24 | Modality order at a readout that sees both inputs | new initial test | Modality placement is a distinct input-layout factor; E04 changes location while holding the input fixed. |
-| E26 | Same-input portability across decoder depths | new initial test | Same-input cross-depth application provides a distinct operational portability reference. |
-| E27 | Existing-caption diversity in readout training | new initial test | Available training-caption diversity can be varied at fixed images and fixed test views. |
-| E28 | Category co-occurrence support shift at readout fitting | new initial test | Shared category vectors support a priori readout generalization to held-out co-occurrence cells. |
-
-### 4.3 Later-preliminary reserve
-
-These 15 designs remain available **after initial results identify a consequential uncertainty**. Their recorded triggers are not facts already found. They are not a post-preliminary competing-explanation protocol, and their eventual use is not automatic. The next preliminary round may retain, refine or park them in response to the actual evidence.
-
-| ID | Reserved family | Outcome-dependent reason to consider it |
-|---|---|---|
-| E06 | Learning efficiency and independent-image support | For stable above-prior categories; particularly before interpreting weak target-trained comparators. |
-| E07 | Dependence on which existing caption is selected | For any promising language or route pattern before promoting it as a research direction. |
-| E08 | Length and surface-form sensitivity on unchanged captions | When a gap correlates with caption/token lengths or differs by pooling site. |
-| E09 | Category co-occurrence and scene-load heterogeneity | When an aggregate effect could conceal a small category/scene subset. |
-| E10 | Geometric agreement versus actual transfer | After useful category signal is established; weak/unstable probes cannot support a strong geometry claim. |
-| E11 | Mean and scale adjustment before unchanged-head transfer | When a useful source/target signal coexists with a transfer deficit or score shift. |
-| E12 | Image-anchored constrained versus flexible feature maps | Only if there is useful absolute signal and a stable unresolved transfer deficit. |
-| E13 | Category-score imitation versus full-feature matching | When feature-map results raise the question of what information alignment should preserve. |
-| E15 | Source-only PCA bottlenecks and transfer retention | When high-dimensional estimation or source-specific features remain plausible concerns. |
-| E17 | Source-only versus target-context probability recalibration | When discrimination and proper-score/decision outcomes do not move together. |
-| E18 | Conditional reliability beyond aggregate calibration | When aggregate calibration appears good or masks category-specific behavior. |
-| E20 | Learned correctness readouts versus margin-based confidence | Only for categories with enough correct and incorrect out-of-fold decisions to estimate a second target. |
-| E21 | Source-trained layer mixtures versus a selected single layer | When source accessibility, transfer or reliability peak at different fixed depths. |
-| E22 | Category-anchor alignment versus image-context alignment | When independent-caption feature matching is ambiguous and sufficiently supported categories exist. |
-| E23 | Image sensitivity with the caption held fixed | When a promising result still leaves the contribution of the image unclear. |
-
-### 4.4 Ideas not added as distinct initial families
-
-- Another length bin, selected depth, seed, source-target route, positive/negative metric or calibration diagram: reporting dimensions or sensitivity checks, not new experiments by themselves.
-- A raw versus positive-temperature ranking contest on the same category decisions: the per-category order is unchanged; probability calibration can still matter later.
-- Projection onto an unchanged linear head's own weight span: it preserves that head's scores, so it cannot test an improvement claim.
-- A new translation, native mention/semantic judge, synthetic truth claim or targeted object manipulation: the required independent gold is unavailable under the no-new-human-work boundary.
-- Immediate mean correction, unconstrained alignment, prototype mapping or learned correctness heads merely because they are implementable: reserve them for a consequential observed uncertainty, with their explicit supervision budgets.
-
-This review does not assert that every possible initial experiment has been exhausted. It retains the distinct additions justified here and rejects count inflation or unsupported claims.
 
 ## 5. Detailed strict-initial cards
 
@@ -206,7 +24,7 @@ The six families below were executed for both checkpoints, with E03's shallow re
 
 **Phase:** initial. **Status:** completed in Phase 1. **Provenance:** original initial test. **Role:** Anchor.
 
-**Execution dependencies:** G0. Shared validity and selection guards always apply.
+**Required inputs:** G0. Shared validity and selection guards always apply.
 
 **When to use:** Entry experiment after G0 passes.
 
@@ -222,13 +40,13 @@ The six families below were executed for both checkpoints, with E03's shallow re
 
 **Interpretation limit:** A diagonal-minus-transfer gap does not uniquely identify coordinates or absent information. A target-trained head can be worse than a source head. Native caption content is not controlled; this reference measurement is not itself a novel contribution.
 
-**Method lineage:** S01, S31, S39, T27. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S01, S31, S39, T27. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E02. Image, caption and combined information sources
 
 **Phase:** initial. **Status:** completed in Phase 1. **Provenance:** original initial test. **Role:** Diagnostic contrast.
 
-**Execution dependencies:** E01. Shared validity and selection guards always apply.
+**Required inputs:** E01. Shared validity and selection guards always apply.
 
 **When to use:** Initial reference block; do not wait for a large language gap.
 
@@ -244,13 +62,13 @@ The six families below were executed for both checkpoints, with E03's shallow re
 
 **Interpretation limit:** Removing a modality changes the input distribution; combined-minus-text performance is not a causal decomposition. Label predictability from text is not a caption-mention annotation. No new captions, blank synthetic images or semantic judgments are needed.
 
-**Method lineage:** S24, S47, S16, S25, T21. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S24, S47, S16, S25, T21. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E03. Shallow caption predictability reference
 
 **Phase:** initial. **Status:** completed in Phase 1. **Provenance:** original initial test. **Role:** Diagnostic contrast.
 
-**Execution dependencies:** E01. Shared validity and selection guards always apply.
+**Required inputs:** E01. Shared validity and selection guards always apply.
 
 **When to use:** Initial reference block; complements E02 rather than replacing it.
 
@@ -266,7 +84,7 @@ The six families below were executed for both checkpoints, with E03's shallow re
 
 **Interpretation limit:** Correlated words can predict unmentioned categories through scene associations. This experiment does not identify true native mentions, linguistic understanding or pretraining memorization. Language-specific baseline accuracy is not an intrinsic ranking of languages.
 
-**Method lineage:** S02, S15, S16, T11. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S02, S15, S16, T11. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E04. Readout position and pooling sensitivity
 
@@ -274,7 +92,7 @@ The six families below were executed for both checkpoints, with E03's shallow re
 
 Phase 1 compared last-caption and caption-mean pooling. The optional post-caption and decoder visual-token pooling arms were unavailable.
 
-**Execution dependencies:** E01. Shared validity and selection guards always apply.
+**Required inputs:** E01. Shared validity and selection guards always apply.
 
 **When to use:** Initial extraction block; use only positions exposed reliably by the checkpoint.
 
@@ -290,13 +108,13 @@ Phase 1 compared last-caption and caption-mean pooling. The optional post-captio
 
 **Interpretation limit:** Many causal decoders' image-prefix states cannot see later captions; inspect the architecture rather than assuming language conditioning. Better pooled decoding does not prove that the model routes or uses that information during answering.
 
-**Method lineage:** S05, S47, S24, S29, T40. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S05, S47, S24, S29, T40. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E19. Unadapted source confidence as a selective decision policy
 
 **Phase:** initial. **Status:** completed in Phase 1. **Provenance:** revised existing card. **Role:** Decision-use analysis.
 
-**Execution dependencies:** E01. Shared validity and selection guards always apply.
+**Required inputs:** E01. Shared validity and selection guards always apply.
 
 **When to use:** Initial G9 reference after source heads exist; no calibration result, transfer deficit or E17 run is required.
 
@@ -312,13 +130,13 @@ Phase 1 compared last-caption and caption-mean pooling. The optional post-captio
 
 **Interpretation limit:** This studies diagnostic-head decisions, not natural-language abstention or VLM self-awareness. Coverage changes the population. Positive-temperature-only scaling preserves each category's confidence ordering and 0.5 decisions, so it is not a new ranking method; later calibration comparisons must not imply otherwise.
 
-**Method lineage:** S33, S47, T27. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S33, S47, T27. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E25. Image-level agreement of cross-context errors
 
 **Phase:** initial. **Status:** completed in Phase 1. **Provenance:** new initial test. **Role:** Paired outcome analysis; reuses predictions.
 
-**Execution dependencies:** E01. Shared validity and selection guards always apply.
+**Required inputs:** E01. Shared validity and selection guards always apply.
 
 **When to use:** Initial paired analysis of E01 scores at the fixed midpoint; no aggregate gap, calibration failure or selected hard-example list is needed.
 
@@ -334,7 +152,7 @@ Phase 1 compared last-caption and caption-mean pooling. The optional post-captio
 
 **Interpretation limit:** Error agreement cannot establish the underlying cause. Image difficulty, independent caption content and annotation noise all remain possible. This is a distinct scientific analysis of reused predictions, not an extra independent VLM run or an oracle context-selection experiment.
 
-**Method lineage:** S33, S39, S16, T27. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S33, S39, S16, T27. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 ### 5.2 Remaining initial designs
 
@@ -342,7 +160,7 @@ Phase 1 compared last-caption and caption-mean pooling. The optional post-captio
 
 **Phase:** initial. **Provenance:** revised existing card. **Role:** Diagnostic contrast.
 
-**Execution dependencies:** E01. Shared validity and selection guards always apply.
+**Required inputs:** E01. Shared validity and selection guards always apply.
 
 **When to use:** Initial capacity reference after G0; no weak linear result or language gap is required.
 
@@ -358,13 +176,13 @@ Phase 1 compared last-caption and caption-mean pooling. The optional post-captio
 
 **Interpretation limit:** Capacity families have unequal parameterization and optimization; a finite comparison does not establish the best possible decoder. Nonlinear success does not show causal use by the VLM, and failure does not prove information absence. Later E06 can address finite-sample estimation if it becomes consequential.
 
-**Method lineage:** S01, S44, S02, S10, S16. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S01, S44, S02, S10, S16. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E14. Shared, context-offset and context-specific category heads
 
 **Phase:** initial. **Provenance:** revised existing card. **Role:** Discovery contrast.
 
-**Execution dependencies:** E01. Shared validity and selection guards always apply.
+**Required inputs:** E01. Shared validity and selection guards always apply.
 
 **When to use:** Initial common-rule reference; the shared image targets justify the comparison before any transfer result.
 
@@ -380,13 +198,13 @@ Phase 1 compared last-caption and caption-mean pooling. The optional post-captio
 
 **Interpretation limit:** Extra parameters and heterogeneous caption content can account for differences. A shared fitted head does not prove a shared causal representation. This is not an independent source-portfolio study or reactivation of Q11.
 
-**Method lineage:** S39, S34, S44, T23, T47. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S39, S34, S44, T23, T47. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E24. Modality order at a readout that sees both inputs
 
 **Phase:** initial. **Provenance:** new initial test. **Role:** Diagnostic input contrast.
 
-**Execution dependencies:** E01, E04. Shared validity and selection guards always apply.
+**Required inputs:** E01, E04. Shared validity and selection guards always apply.
 
 **When to use:** Initial extraction comparison if the checkpoint genuinely supports both native serializations. Technical support, not an E01-E04 outcome, determines availability.
 
@@ -402,13 +220,13 @@ Phase 1 compared last-caption and caption-mean pooling. The optional post-captio
 
 **Interpretation limit:** Order changes positions and attention opportunities together; this is not a pure causal test of language or one attention mechanism. A syntactically valid reordered input can be atypical of training. The contrast establishes operational robustness, not information loss or task use.
 
-**Method lineage:** S05, S06, S24, S47, T40. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S05, S06, S24, S47, T40. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E26. Same-input portability across decoder depths
 
 **Phase:** initial. **Provenance:** new initial test. **Role:** Readout portability reference.
 
-**Execution dependencies:** E01. Shared validity and selection guards always apply.
+**Required inputs:** E01. Shared validity and selection guards always apply.
 
 **When to use:** Initial structural reference wherever the four decoder-depth features share a coordinate dimension and consistent residual-stream hook. No language gap is required.
 
@@ -424,13 +242,13 @@ Phase 1 compared last-caption and caption-mean pooling. The optional post-captio
 
 **Interpretation limit:** Depth also changes processing, feature scale and coordinates; this is an operational reference, not a nuisance-matched causal control for language. It cannot assign a language gap to rotation, information absence or an abstract processing stage. E01 already varies the training depth; this card uniquely tests a head at a DIFFERENT receiving depth.
 
-**Method lineage:** S01, S29, S31, S33, T40. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S01, S29, S31, S33, T40. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E27. Existing-caption diversity in readout training
 
 **Phase:** initial. **Provenance:** new initial test. **Role:** Training-view comparison.
 
-**Execution dependencies:** E01. Shared validity and selection guards always apply.
+**Required inputs:** E01. Shared validity and selection guards always apply.
 
 **When to use:** Initial comparison once released native-caption multiplicity is checked automatically. No caption-sensitivity result from E07 is required.
 
@@ -446,13 +264,13 @@ Phase 1 compared last-caption and caption-mean pooling. The optional post-captio
 
 **Interpretation limit:** Additional captions add observations of the same images, not independent visual support or verified sentence equivalence. Content diversity and wording cannot be separated using these records alone. Unlike E07, which changes which single captions train and test the reference analysis together, this card changes TRAINING-view diversity while holding each evaluation draw fixed.
 
-**Method lineage:** S02, S11, S15, S44, T45, T47, T49. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S02, S11, S15, S44, T45, T47, T49. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E28. Category co-occurrence support shift at readout fitting
 
 **Phase:** initial. **Provenance:** new initial test. **Role:** Matched training-support stress test.
 
-**Execution dependencies:** E01. Shared validity and selection guards always apply.
+**Required inputs:** E01. Shared validity and selection guards always apply.
 
 **When to use:** Initial label-defined generalization question. Pairs and support rules are selected before model outputs; no E01 gap or E09 heterogeneity result is required.
 
@@ -468,7 +286,7 @@ Phase 1 compared last-caption and caption-mean pooling. The optional post-captio
 
 **Interpretation limit:** Only the diagnostic head lacks the held-out positive combination; the frozen VLM may have seen it in pretraining. The fixed positive-image budget trades familiar-combination examples for new-combination examples, so it cannot isolate exposure from per-cell sample allocation. Both scene distribution and caption content can change with co-occurrence. This does not certify a spurious shortcut, compositional reasoning, object counts or relations. E09 only stratifies an unchanged training distribution; this card changes training support with an explicit matched control. All three category pairs remain one family.
 
-**Method lineage:** S02, S16, S30, S44, T27, T42. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S02, S16, S30, S44, T27, T42. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 ### 5.3 E28 automatic label-only eligibility check
 
@@ -490,7 +308,7 @@ These cards retain their result-dependent activation conditions and must not be 
 
 **Phase:** later. **Provenance:** retained later-preliminary candidate. **Role:** Discovery contrast.
 
-**Execution dependencies:** E01. Shared validity and selection guards always apply.
+**Required inputs:** E01. Shared validity and selection guards always apply.
 
 **When to use:** For stable above-prior categories; particularly before interpreting weak target-trained comparators.
 
@@ -506,13 +324,13 @@ These cards retain their result-dependent activation conditions and must not be 
 
 **Interpretation limit:** A short curve cannot establish asymptotic performance or sufficient power. Rare categories may be unestimable at smaller subsets. Repeated captions cannot be counted as new independent visual examples.
 
-**Method lineage:** S11, S12, S44, T11. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S11, S12, S44, T11. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E07. Dependence on which existing caption is selected
 
 **Phase:** later. **Provenance:** retained later-preliminary candidate. **Role:** Discovery contrast.
 
-**Execution dependencies:** E01. Shared validity and selection guards always apply.
+**Required inputs:** E01. Shared validity and selection guards always apply.
 
 **When to use:** For any promising language or route pattern before promoting it as a research direction.
 
@@ -528,13 +346,21 @@ These cards retain their result-dependent activation conditions and must not be 
 
 **Interpretation limit:** The small released writer pool is not a population sample of a language community. Caption resampling does not create independent images or prove that meanings are matched. No caption is translated, repaired or manually checked.
 
-**Method lineage:** S15, S29, S46, T45. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S15, S29, S46, T45. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+
+**Phase 2 comparison.**
+
+**Why now.** E01 showed directional gaps, and E03 established strong caption-only lexical signal. One original caption draw cannot establish stability to which description of the image was selected.
+
+**Comparison.** Begin with the existing E07 question, using a cheaper frozen-head screen before its full refit. Audit the pinned original-caption inventory and preselect draws 1 and 2 through the established deterministic selector. Record exact repeated text and caption IDs. On supported same-image cohorts compare each draw to draw 0 with the same frozen source and receiving-context heads, separately at each pooling. Count how many views actually changed for every context. Report the paired draw change in the transfer contrast, both absolute diagonal/transfer changes, and the pooling interaction using only matched views. Include a matched draw-0 result for the subset with genuinely changed captions and any restricted macro. If distinct draws or category support are sparse, report the coverage limitation before launching model runs. Reuse draw-0 activations and any byte-identical inputs under the same verified execution policy.
+
+**Decision.** Stable gaps across eligible views support pursuing a portability account. If the gap or ordering depends materially on the selected views, narrow the claim to the view or run the existing E07 refit extension with each draw's FIT and DEV-S counterparts. The frozen screen measures test-view sensitivity given heads trained on draw 0. The refit extension additionally changes the head's training view. An observed draw effect cannot distinguish wording from semantic content. [M2 T27 — explicitly separated settings](https://proceedings.mlr.press/v162/bugliarello22a.html).
 
 #### E08. Length and surface-form sensitivity on unchanged captions
 
 **Phase:** later. **Provenance:** retained later-preliminary candidate. **Role:** Paired analysis.
 
-**Execution dependencies:** E01, E03. Shared validity and selection guards always apply.
+**Required inputs:** E01, E03. Shared validity and selection guards always apply.
 
 **When to use:** When a gap correlates with caption/token lengths or differs by pooling site.
 
@@ -550,13 +376,13 @@ These cards retain their result-dependent activation conditions and must not be 
 
 **Interpretation limit:** Matching length is not matching meaning, token difficulty or information content. Stratum selection changes the evaluated population. Observational script statistics cannot establish a causal script/tokenizer failure.
 
-**Method lineage:** S15, S29, S46, T10, T16. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S15, S29, S46, T10, T16. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E09. Category co-occurrence and scene-load heterogeneity
 
 **Phase:** later. **Provenance:** retained later-preliminary candidate. **Role:** Paired analysis.
 
-**Execution dependencies:** E01. Shared validity and selection guards always apply.
+**Required inputs:** E01. Shared validity and selection guards always apply.
 
 **When to use:** When an aggregate effect could conceal a small category/scene subset.
 
@@ -572,13 +398,13 @@ These cards retain their result-dependent activation conditions and must not be 
 
 **Interpretation limit:** Category multiplicity is not object count, crowding, salience or spatial complexity. Co-occurrence can legitimately help recognition; correlation does not prove a shortcut. Unsupported strata stay unestimated.
 
-**Method lineage:** S24, S16, S33, T27. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S24, S16, S33, T27. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E10. Geometric agreement versus actual transfer
 
 **Phase:** later. **Provenance:** retained later-preliminary candidate. **Role:** Discovery contrast.
 
-**Execution dependencies:** E01. Shared validity and selection guards always apply.
+**Required inputs:** E01. Shared validity and selection guards always apply.
 
 **When to use:** After useful category signal is established; weak/unstable probes cannot support a strong geometry claim.
 
@@ -594,13 +420,13 @@ These cards retain their result-dependent activation conditions and must not be 
 
 **Interpretation limit:** This can characterize dissociation, not prove shared semantic computation or causal use. Geometry/transfer dissociation already exists in the literature; a dataset-specific observation alone needs further contribution checking.
 
-**Method lineage:** S39, S17, S46, T40. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S39, S17, S46, T40. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E11. Mean and scale adjustment before unchanged-head transfer
 
 **Phase:** later. **Provenance:** retained later-preliminary candidate. **Role:** Discovery contrast.
 
-**Execution dependencies:** E01. Shared validity and selection guards always apply.
+**Required inputs:** E01. Shared validity and selection guards always apply.
 
 **When to use:** When a useful source/target signal coexists with a transfer deficit or score shift.
 
@@ -616,13 +442,17 @@ These cards retain their result-dependent activation conditions and must not be 
 
 **Interpretation limit:** Context means may reflect different caption content or pooling, not a pure language component. Scaling can change useful information and margins; correction success is not a unique causal explanation.
 
-**Method lineage:** T14, T04, T06, S39, S33. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** T14, T04, T06, S39, S33. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+
+**Phase 2 comparison.**
+
+When E29 leaves a supported residual at caption-mean midpoint, test E11 on that fixed representation and all directed routes. Use paired image populations on FIT to estimate source/target feature means and scales from training inputs. Keep the unchanged head and source scaler in every arm. Compare the identity, mean shift and mean-plus-diagonal-scale variants, with a fixed scale floor and the unchanged target-fit diagonal as an accessibility reference. A mean shift is a constant logit offset for a linear head with a fixed affine scaler, so its within-category ranking should stay invariant. Treat that as a control. Separate proper-loss changes from ranking changes under diagonal rescaling, and label both maps as target-input-informed. Material discriminative recovery supports a narrow covariate-scale account. Loss-only recovery belongs with E17's probability story. A precise lack of benefit weakens these simple transformations in this setting and provides a cleaner prerequisite for deciding whether E12 is warranted. [M2 T04 — normalization and mapping constraints](https://aclanthology.org/D16-1250/).
 
 #### E12. Image-anchored constrained versus flexible feature maps
 
 **Phase:** later. **Provenance:** retained later-preliminary candidate. **Role:** Conditional extension.
 
-**Execution dependencies:** E01, E11. Shared validity and selection guards always apply.
+**Required inputs:** E01, E11. Shared validity and selection guards always apply.
 
 **When to use:** Only if there is useful absolute signal and a stable unresolved transfer deficit.
 
@@ -638,13 +468,13 @@ These cards retain their result-dependent activation conditions and must not be 
 
 **Interpretation limit:** Image pairing is weak semantic correspondence; captions may differ legitimately. A flexible fitted map can learn context structure rather than merely rotate coordinates. No patching or base-model updates occur.
 
-**Method lineage:** T02, T04, T14, S34, S44. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** T02, T04, T14, S34, S44. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E13. Category-score imitation versus full-feature matching
 
 **Phase:** later. **Provenance:** retained later-preliminary candidate. **Role:** Conditional extension.
 
-**Execution dependencies:** E01, E12. Shared validity and selection guards always apply.
+**Required inputs:** E01, E12. Shared validity and selection guards always apply.
 
 **When to use:** When feature-map results raise the question of what information alignment should preserve.
 
@@ -660,13 +490,13 @@ These cards retain their result-dependent activation conditions and must not be 
 
 **Interpretation limit:** This is a new readout-level adaptation of distillation, not a reproduction of sentence distillation. Source scores can be wrong or miscalibrated; no preserved native meaning or universal English reference is established.
 
-**Method lineage:** T18, T55, T47, S33, S34. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** T18, T55, T47, S33, S34. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E15. Source-only PCA bottlenecks and transfer retention
 
 **Phase:** later. **Provenance:** retained later-preliminary candidate. **Role:** Discovery contrast.
 
-**Execution dependencies:** E01. Shared validity and selection guards always apply.
+**Required inputs:** E01. Shared validity and selection guards always apply.
 
 **When to use:** When high-dimensional estimation or source-specific features remain plausible concerns.
 
@@ -682,13 +512,13 @@ These cards retain their result-dependent activation conditions and must not be 
 
 **Interpretation limit:** High variance is not semantic relevance. Projection onto the existing head's own weight span cannot change that unchanged head's scores and is not proposed as a separate improvement experiment. No LLM-judged component selection is required.
 
-**Method lineage:** S30, S17, S44, T04. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S30, S17, S44, T04. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E17. Source-only versus target-context probability recalibration
 
 **Phase:** later. **Provenance:** retained later-preliminary candidate. **Role:** Discovery contrast.
 
-**Execution dependencies:** E01. Shared validity and selection guards always apply.
+**Required inputs:** E01. Shared validity and selection guards always apply.
 
 **When to use:** When discrimination and proper-score/decision outcomes do not move together.
 
@@ -704,13 +534,21 @@ These cards retain their result-dependent activation conditions and must not be 
 
 **Interpretation limit:** Positive temperature/intercept transforms cannot fix per-category ranking; temperature alone cannot change a 0.5 decision. Calibrated scores do not prove accessible information is used by the VLM. Global calibration may hide category-specific residuals.
 
-**Method lineage:** S33, S39, T14, T19. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S33, S39, T14, T19. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+
+**Phase 2 comparison.**
+
+**Why now.** E01 showed a mismatch between ranking and proper losses. E19's selective-risk support limits leave the reliability question unresolved. A no-GPU probability diagnostic has higher decision value than immediately fitting a correctness head.
+
+**Comparison.** Use the combined last-caption midpoint logits for both checkpoints and the raw-versus-calibrated arms in E17. Keep one selected source head per source context. For each model, reuse the four source DEV-C diagonal score routes and compute the 12 missing source-on-target DEV-C routes once from verified cached target features. The target calibrator must see the **same frozen source head scored on that target's DEV-C inputs**. A target-trained head's diagonal is a separate reference. Fit positive temperature and positive temperature plus intercept under the same fixed category weights and objective on source DEV-C and separately on target DEV-C. Evaluate all arms on common SCREEN cells. Compare paired Brier and log-loss improvements against raw scores and the fixed FIT-prior reference. Verify per-category AUROC/AP invariance up to ties and numerical tolerance, and report 0.5 decision changes separately. Keep the original E19 cutoffs and claims scoped to their raw policy.
+
+**Decision.** If source calibration improves proper losses on supported routes, retain a portable probability correction as a direction. If only target calibration improves them, retain probability-scale transfer under target supervision as the narrower direction. If improvements are small with informative intervals, park these calibrator forms in this setting. Ranking gaps require separate evidence either way. [M1 S33 — decision confidence](https://arxiv.org/abs/2605.31220), [Temperature scaling](https://proceedings.mlr.press/v70/guo17a.html).
 
 #### E18. Conditional reliability beyond aggregate calibration
 
 **Phase:** later. **Provenance:** retained later-preliminary candidate. **Role:** Paired analysis.
 
-**Execution dependencies:** E01. Shared validity and selection guards always apply.
+**Required inputs:** E01. Shared validity and selection guards always apply.
 
 **When to use:** When aggregate calibration appears good or masks category-specific behavior.
 
@@ -726,13 +564,13 @@ These cards retain their result-dependent activation conditions and must not be 
 
 **Interpretation limit:** Sparse bins and correlated category bits limit precision. These groups do not label object salience, culture or semantic caption content. Aggregate reliability cannot be converted into an individual-image guarantee.
 
-**Method lineage:** S33, S39, S15, T27. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S33, S39, S15, T27. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E20. Learned correctness readouts versus margin-based confidence
 
 **Phase:** later. **Provenance:** retained later-preliminary candidate. **Role:** Conditional extension.
 
-**Execution dependencies:** E01, E17. Shared validity and selection guards always apply.
+**Required inputs:** E01, E17. Shared validity and selection guards always apply.
 
 **When to use:** Only for categories with enough correct and incorrect out-of-fold decisions to estimate a second target.
 
@@ -748,13 +586,13 @@ These cards retain their result-dependent activation conditions and must not be 
 
 **Interpretation limit:** The second head can learn category associations or error patterns; it is not evidence of VLM metacognition. This adapts correctness probing to diagnostic classifier decisions, not the source papers' free-text answer correctness. If error counts are insufficient, mark the correctness target unestimable; never manufacture errors or obtain manual labels to enable the study.
 
-**Method lineage:** S33, S47, S16, T18. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S33, S47, S16, T18. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E21. Source-trained layer mixtures versus a selected single layer
 
 **Phase:** later. **Provenance:** retained later-preliminary candidate. **Role:** Conditional extension.
 
-**Execution dependencies:** E01, E16. Shared validity and selection guards always apply.
+**Required inputs:** E01, E16. Shared validity and selection guards always apply.
 
 **When to use:** When source accessibility, transfer or reliability peak at different fixed depths.
 
@@ -770,13 +608,13 @@ These cards retain their result-dependent activation conditions and must not be 
 
 **Interpretation limit:** Mixture success does not identify a causal processing stage; layer coordinates/scales can be incompatible. Learned weights from one context are not universal language-neutral components.
 
-**Method lineage:** S33, S31, S44, T40. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S33, S31, S44, T40. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E22. Category-anchor alignment versus image-context alignment
 
 **Phase:** later. **Provenance:** retained later-preliminary candidate. **Role:** Conditional extension.
 
-**Execution dependencies:** E01, E12. Shared validity and selection guards always apply.
+**Required inputs:** E01, E12. Shared validity and selection guards always apply.
 
 **When to use:** When independent-caption feature matching is ambiguous and sufficiently supported categories exist.
 
@@ -792,13 +630,13 @@ These cards retain their result-dependent activation conditions and must not be 
 
 **Interpretation limit:** Co-occurring categories affect prototypes, which are not isolated concept vectors. Sparse anchors underdetermine maps; supervised alignment cannot prove pre-existing language-independent coordinates or solve missing sentence equivalence.
 
-**Method lineage:** S20, S34, S17, T18, T47, T49. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S20, S34, S17, T18, T47, T49. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 #### E23. Image sensitivity with the caption held fixed
 
 **Phase:** later. **Provenance:** retained later-preliminary candidate. **Role:** Conditional input contrast.
 
-**Execution dependencies:** E01, E02. Shared validity and selection guards always apply.
+**Required inputs:** E01, E02. Shared validity and selection guards always apply.
 
 **When to use:** When a promising result still leaves the contribution of the image unclear.
 
@@ -814,7 +652,7 @@ These cards retain their result-dependent activation conditions and must not be 
 
 **Interpretation limit:** The moved caption can be off-distribution. It is not a verified false or misleading caption: its original image label does not tell us what it mentions. Many image properties change, so a response cannot be attributed uniquely to the chosen category or a pure language effect.
 
-**Method lineage:** S16, S25, S24, S06, T49. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S16, S25, S24, S06, T49. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
 ## 7. E16: uncounted selection and reporting guard
 
@@ -822,7 +660,7 @@ These cards retain their result-dependent activation conditions and must not be 
 
 **Phase:** guard. **Provenance:** uncounted reporting guard. **Role:** Uncounted selection/reporting guard.
 
-**Execution dependencies:** E01. Shared validity and selection guards always apply.
+**Required inputs:** E01. Shared validity and selection guards always apply.
 
 **When to use:** Always accompany any selected-depth summary; this is a reporting guard, not an independent initial or later experiment.
 
@@ -838,132 +676,9 @@ These cards retain their result-dependent activation conditions and must not be 
 
 **Interpretation limit:** A target-development-selected peak is not an upper bound on all knowledge and is not zero-shot selection. This audit prevents an interpretive artifact; it is not a novel contribution merely because performance changes.
 
-**Method lineage:** S31, S46, T27, S29. See the primary-source index and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
+**Method lineage:** S31, S46, T27, S29. See the [primary-source index](P1.md#primary-source-index-and-provenance) and the corresponding M1/M2 cards. These are bounded methodological adaptations, not necessarily the source paper's original task or evidence that our proposed comparison is novel.
 
-## 8. What initial outcomes can open or close
-
-These are possible paths, not paths already observed. Several may survive together. A preliminary null can park a particular method or tightly bounded claim, not disprove every version of a research direction.
-
-| Candidate path | Evidence that could justify another preliminary round | What still needs resolution |
-|---|---|---|
-| Accessibility versus compatibility | Useful target-context signal with a stable transfer deficit in E01, surviving estimation/site checks | Whether content, coordinates, fitting or context features explain the deficit |
-| Probability/decision reliability | E01 proper scores and E19 raw selective decisions reveal a consequential discrepancy | Whether later E17/E18 or E20 is justified; conditional failures, error support and closest confidence-probing literature |
-| Context/visual dependence | E02/E03/E24/E27 identify differences related to evidence source, layout or training-caption coverage | Which later E07/E08/E23 uncertainty is relevant; OOD effects, content confounds and the maximum defensible claim |
-| Common versus context-specific readout | E14 distinguishes shared rules, frozen-slope offsets and context-specific fits | Extra supervision/capacity; whether later geometry or mapping work in E10-E15/E22 addresses the actual uncertainty |
-| Estimation and diagnostic measurement | E04/E05/E26 or the E16 guard change what a representation claim can support | Whether later sample/rank checks E06/E15 are useful, or the issue is a pipeline correction rather than a research contribution |
-| Image-level error structure | E25 finds shared or differing error sets after accounting for marginal rates | Whether content, common image difficulty, label noise or readout differences warrant focused follow-up |
-| Category-association support | E28 reveals co-occurrence-sensitive generalization at matched head-training support | Whether later E09 localization or another tightly controlled follow-up is justified; head-only exposure and content limitations |
-| Category- or model-specific behavior | A repeatable effect is concentrated in supported roots or differs between Qwen/Gemma | Whether a bounded explanatory question is worthwhile; no assumption that universal effects are the only valuable ones |
-
-For each observed candidate, retain: the phenomenon in a precise sentence, paired effect size and uncertainty, absolute baseline quality, relevant control outcomes, fitting/selection history, compatible explanations, unresolved confounds and the next preliminary uncertainty. Label it **retain**, **revise**, **park within tested scope**, or **insufficient evidence**. No automatic rule discards a question merely for failing a significance cutoff; no isolated peak is promoted merely because it looks large.
-
-Useful evidence must survive the checks relevant to its claim, such as caption-draw dependence, estimator stability or site choice. Not every family needs every other family as a gate. If a direction survives these checks, the next preliminary round can examine its most consequential unresolved assumption. Full systematic competing-explanation testing belongs to the later focused study; essential alternative-account controls already belong here.
-
-## 9. Novelty and relevance checkpoints
-
-The reference grid, readout controls, normalization, PCA, calibration and similarity measures are established methods. Their inclusion supplies sound discovery tools; it does not make each card a new research contribution. M1/M2 already contain close prior work on cross-language transfer, confidence features, representation/output discrepancies and alignment. A reliable pattern needs a precise comparison with the closest literature before promotion as a novel direction.
-
-In particular, [Where Do Multilingual Vision-Language Encoders Fail on Low-Resource Languages?](https://aclanthology.org/2026.emnlp-main.840/) already studies multilingual encoder failures and layer trajectories on XM3600-related retrieval. That is a novelty comparator, not an activation-intervention recipe imported into this plan. Our independent category-presence targets, caption-conditioned VLM readouts and confidence relationships need a substantive new finding, not merely a new four-language score table. [Shared Doubt](https://aclanthology.org/2026.emnlp-main.2654/) and M1 S39 also make generic confidence-transfer or geometry/function dissociation claims insufficient on their own.
-
-Before a path enters the post-preliminary phase, ask: is the observation reproducible and nontrivial; does it concern the intended accessibility/reliability problem rather than a format artifact; is its data/supervision interpretation honest; and what exact claim remains open after reading the closest papers? Replication or a bounded counterexample can be valuable, but its contribution must be articulated rather than assumed. Final novelty remains unverified here.
-
-## 10. Deliberately deferred ideas
-
-- G7 joint reporting, retrieval-augmented generation and concept-guided prompting: they alter the output/task information budget and belong to the separate ongoing branch, not this G9-Q6 first set.
-- Free-caption semantic uncertainty, mention-truth extraction, native category-name scoring, translation quality, cultural facts, OCR and relation/instance targets: their required independent semantic gold is unavailable under the user constraint.
-- Activation patching, language erasure, steering, base-model unfreezing, new corpus training or an English-pivot translation dataset: none is required or proposed here.
-- Unseeded adversarial dictionaries, unrestricted iterative pseudo-pair selection and LLM interpretation of PCA components: assumptions/selection complexity are not yet justified by a simpler observed phenomenon.
-- A separate class-weighting study, source-language portfolio search, nonlinear alignment zoo or many near-identical prompt variants: these are not counted as additional quality experiments merely to increase the catalog. Any later addition needs a distinct unresolved decision and the same data boundary.
-
-The initial set starts from common targets and interpretable contrasts with frozen comparisons. Later complexity is justified by an observed uncertainty rather than a quota. Negative results, estimator failures and unresolved ambiguity remain part of the discovery record.
-
-## 11. Primary-source index and provenance
-
-S references identify the exact M1 paper; T references identify the exact M2 paper. This index attributes methodological inspiration. Experiment comparisons, defaults and decision rules in this document are our proposed designs, not published XM3600 results from these sources.
-
-- **S01:** [Understanding intermediate layers using linear classifier probes](https://arxiv.org/abs/1610.01644).
-- **S02:** [Designing and Interpreting Probes with Control Tasks](https://aclanthology.org/D19-1275/).
-- **S04:** [Responses Fall Short of Understanding: Revealing the Gap between Internal Representations and Responses in Visual Document Understanding](https://arxiv.org/abs/2604.04411).
-- **S05:** [Encoded but Not Routed: Explaining the Table-Chart Gap in Scientific Claim Verification](https://arxiv.org/abs/2606.01679).
-- **S06:** [How Multimodal LLMs Solve Image Tasks: A Lens on Visual Grounding, Task Reasoning, and Answer Decoding](https://arxiv.org/abs/2508.20279).
-- **S07:** [Indic-TunedLens: Interpreting Multilingual Models in Indian Languages](https://arxiv.org/abs/2602.15038).
-- **S10:** [Information-Theoretic Probing for Linguistic Structure](https://aclanthology.org/2020.acl-main.420/).
-- **S11:** [Information-Theoretic Probing with Minimum Description Length](https://aclanthology.org/2020.emnlp-main.14/).
-- **S12:** [A Bayesian Framework for Information-Theoretic Probing](https://aclanthology.org/2021.emnlp-main.229/).
-- **S15:** [What you can cram into a single $&!#* vector: Probing sentence embeddings for linguistic properties](https://aclanthology.org/P18-1198/).
-- **S16:** [Probing the Probing Paradigm: Does Probing Accuracy Entail Task Relevance?](https://aclanthology.org/2021.eacl-main.295/).
-- **S17:** [Subspace Chronicles: How Linguistic Information Emerges, Shifts and Interacts during Language Model Training](https://aclanthology.org/2023.findings-emnlp.879/).
-- **S19:** [Eliciting Latent Predictions from Transformers with the Tuned Lens](https://arxiv.org/abs/2303.08112).
-- **S20:** [The Geometry of Truth: Emergent Linear Structure in Large Language Model Representations of True/False Datasets](https://arxiv.org/abs/2310.06824).
-- **S23:** [The First to Know: How Token Distributions Reveal Hidden Knowledge in Large Vision-Language Models?](https://arxiv.org/abs/2403.09037).
-- **S24:** [Response Wide Shut? Surprising Observations in Basic Vision Language Model Capabilities](https://aclanthology.org/2025.acl-long.1241/).
-- **S25:** [Mirage Probes: How Vision Models Fake Visual Understanding](https://arxiv.org/abs/2606.13870).
-- **S29:** [Lingua Franca or Probing Artifact? Rethinking Latent Language in Multilingual LLMs](https://aclanthology.org/2026.findings-emnlp.504/).
-- **S30:** [Probe Generalization as Subspace Selection for OOD Deception Detection](https://arxiv.org/abs/2609.02893).
-- **S31:** [A Shared Geometry of Difficulty in Multilingual Language Models](https://aclanthology.org/2026.acl-short.66/).
-- **S32:** [LLMs Encode Relevance as a Layer-Wise Cross-Lingual Signal](https://arxiv.org/abs/2607.15555).
-- **S33:** [Shared Doubt: Zero-Shot Cross-Lingual Confidence Estimation for Language Models](https://arxiv.org/abs/2605.31220).
-- **S34:** [Examining Cross-lingual Contextual Embeddings with Orthogonal Structural Probes](https://aclanthology.org/2021.emnlp-main.376/).
-- **S38:** [Probing the Emergence of Cross-lingual Alignment during LLM Training](https://aclanthology.org/2024.findings-acl.724/).
-- **S39:** [Cross-Lingual Transfer and Shared Geometry of Deception Probes in LLMs](https://aclanthology.org/2026.mrl-1.33/).
-- **S40:** [Does the Truthfulness Signal Survive Code-Mixing? Probing Hidden States for Hallucination Detection in Hinglish](https://arxiv.org/abs/2609.22138).
-- **S41:** [Same Neurons, Different Languages: Probing Morphosyntax in Multilingual Pre-trained Models](https://aclanthology.org/2022.naacl-main.114/).
-- **S44:** [Pareto Probing: Trading Off Accuracy for Complexity](https://aclanthology.org/2020.emnlp-main.254/).
-- **S45:** [On the Language-specificity of Multilingual BERT and the Impact of Fine-tuning](https://aclanthology.org/2021.blackboxnlp-1.15/).
-- **S46:** [Leaving the English Basin: A Logit-Lens View of Cross-Lingual Emotion Transfer in Multilingual LLMs](https://aclanthology.org/2026.mrl-1.7/).
-- **S47:** [HALP: Detecting Hallucinations in Vision-Language Models without Generating a Single Token](https://aclanthology.org/2026.eacl-long.287/).
-- **S49:** [Can VLMs Actually See and Read? A Survey on Modality Collapse in Vision-Language Models](https://aclanthology.org/2025.findings-acl.1256/).
-- **T02:** [Offline bilingual word vectors, orthogonal transformations and the inverted softmax](https://arxiv.org/abs/1702.03859).
-- **T04:** [Learning principled bilingual mappings of word embeddings while preserving monolingual invariance](https://aclanthology.org/D16-1250/).
-- **T05:** [Word Translation Without Parallel Data](https://arxiv.org/abs/1710.04087).
-- **T06:** [A robust self-learning method for fully unsupervised cross-lingual mappings of word embeddings](https://aclanthology.org/P18-1073/).
-- **T10:** [Cross-Lingual Ability of Multilingual BERT: An Empirical Study](https://arxiv.org/abs/1912.07840).
-- **T11:** [What makes multilingual BERT multilingual?](https://arxiv.org/abs/2010.10938).
-- **T14:** [Cross-lingual Alignment Methods for Multilingual BERT: A Comparative Study](https://aclanthology.org/2020.findings-emnlp.83/).
-- **T15:** [mT5: A Massively Multilingual Pre-trained Text-to-Text Transformer](https://aclanthology.org/2021.naacl-main.41/).
-- **T16:** [When Being Unseen from mBERT is just the Beginning: Handling New Languages With Multilingual Language Models](https://arxiv.org/abs/2010.12858).
-- **T18:** [Making Monolingual Sentence Embeddings Multilingual using Knowledge Distillation](https://aclanthology.org/2020.emnlp-main.365/).
-- **T19:** [Language-agnostic BERT Sentence Embedding](https://aclanthology.org/2022.acl-long.62/).
-- **T21:** [VECO: Variable and Flexible Cross-lingual Pre-training for Language Understanding and Generation](https://aclanthology.org/2021.acl-long.308/).
-- **T22:** [Rethinking embedding coupling in pre-trained language models](https://arxiv.org/abs/2010.12821).
-- **T23:** [Choosing Transfer Languages for Cross-Lingual Learning](https://aclanthology.org/P19-1301/).
-- **T27:** [IGLUE: A Benchmark for Transfer Learning across Modalities, Tasks, and Languages](https://proceedings.mlr.press/v162/bugliarello22a.html).
-- **T31:** [mBLIP: Efficient Bootstrapping of Multilingual Vision-LLMs](https://aclanthology.org/2024.alvr-1.2/).
-- **T38:** [How Multilingual is Multilingual BERT?](https://aclanthology.org/P19-1493/).
-- **T40:** [First Align, then Predict: Understanding the Cross-Lingual Ability of Multilingual BERT](https://arxiv.org/abs/2101.11109).
-- **T42:** [Unsupervised Dense Information Retrieval with Contrastive Learning](https://arxiv.org/abs/2112.09118).
-- **T45:** [Crossmodal-3600: A Massively Multilingual Multimodal Evaluation Dataset](https://aclanthology.org/2022.emnlp-main.45/).
-- **T47:** [MURAL: Multimodal, Multitask Representations Across Languages](https://aclanthology.org/2021.findings-emnlp.293/).
-- **T49:** [Cross-View Language Modeling: Towards Unified Cross-Lingual Cross-Modal Pre-training](https://aclanthology.org/2023.acl-long.315/).
-- **T55:** [Cross-lingual and Multilingual CLIP](https://aclanthology.org/2022.lrec-1.739/).
-- **T59:** [LMCap: Few-shot Multilingual Image Captioning by Retrieval Augmented Language Model Prompting](https://arxiv.org/abs/2305.19821).
-- **T60:** [CONCAP: Seeing Beyond English with Concepts Retrieval-Augmented Captioning](https://arxiv.org/abs/2507.20411).
-- **T62:** [Once Correct, Still Wrong: Counterfactual Hallucination in Multilingual Vision-Language Models](https://arxiv.org/abs/2602.05437).
-
-The numerical support tables and partition rule derive from the pinned released annotation CSV. The separate M1/M2 methodology files, research questions, bibliography and historical analysis are unchanged. The workspace retains the prior prelim.md, original design JSON/generator, reviewed card JSON, phase-review manifest, pinned-CSV audits and exact image-ID partitions. Phase 1 outcome evidence is in [phase1.md](phase1.md#phase-1-results-review--19-november-2026).
-
-## 12. Phase 2
-
-The [Phase 1 review](phase1.md#phase-1-results-review--19-november-2026) supports three open questions. How much of the transfer penalty survives a change in pooling? Does it survive another released caption draw? Can the readout's ranking and probability quality be improved separately? The next round uses [M1](M1.md) for probing controls and measurement, and [M2](M2.md) for transfer comparisons and supervision boundaries. It selects three existing cards (E07, E11 and E17) and adds two distinct pooling contrasts (E29 and E30). These are proposals for preliminary screening, with the timing gates below.
-
-| Order | Experiment | Decision it can change | Readiness and cost |
-|---|---|---|---|
-| Start | **E29. Paired pooling effect on the transfer gap** | Whether to prioritize a pooling-dependent effect, a residual portability effect, or both | CPU. Reuses canonical SCREEN logits and paired image draws. |
-| Start | **E07. Alternate released captions, fixed-head first** | Whether route and pooling patterns survive changes in the original caption view | Automatic availability/support audit first. New VLM forwards only for changed SCREEN views. |
-| Start | **E17. Source versus target calibration** | Whether to keep score calibration as a distinct G9 direction | CPU. Reuse SCREEN scores and score the missing DEV-C routes from cached features under a new authorization. |
-| Conditional | **E30. Swap readout and feature pooling independently** | Whether better-pooled inputs help an unchanged head or the gain depends on matching the head to the pooling | CPU. Open if E29 shows a consequential reduction. Use cached midpoint activations and fitted heads. |
-| Conditional | **E11. FIT-only mean/scale adjustment** | Whether simple feature statistics account for part of the residual transfer penalty | CPU. Open if E29 leaves a supported, practically meaningful residual. Caption-robust claims wait for E07. |
-
-See [phase2.md](phase2.md) for the five-stage execution order, shared work and parallel branches.
-
-### 12.1 Shared analysis and validity rules
-
-- Use both frozen checkpoints, all four caption contexts, fixed midpoints (Qwen 18, Gemma 17), all 12 directed transfers and four receiving-context diagonals. Keep matched image/category cells per contrast and the fixed 14-category primary macro where supported. Apply the known-cell mask, including the unknown plant cell. Preserve all scheduled rows and label low support or undefined outcomes. For a renamed or restricted cohort, show a draw-0 companion on exactly that cohort and keep its summary separate.
-- Use the established split and category support rules. Use source FIT for fitted readouts and any allowed preprocessing, DEV-S for source selection, and DEV-C only for its authorized calibration role. SCREEN is reused exploratory evaluation. CONFIRM stays closed. One image is the unit of resampling regardless of languages, repeated captions or category count.
-- Register exact primary contrasts, decision-relevant effect ranges, support rules, and claim scopes before the next SCREEN analysis. Use AUROC for ranking and Brier/log loss for probability quality. Report AP as a prevalence-sensitive companion. Use the same paired image bootstrap across matched arms. Compute differences and means within each draw, and report actual valid-draw counts. A wide interval leaves an effect unresolved. Parking a specific alternative requires precision relative to the predeclared meaningful effect range or evidence from an explicit discriminating control. Direction counts or the largest observed route do not establish a general effect.
-- Freeze weights/checkpoints, preprocessing, caption bytes and join identities. Preserve the accepted G0 and apply automatic input, split, score-reproduction and support checks to added arms. Use only released labels, images and original captions. No new annotation or caption-equivalence judgments are required. Keep source-only transfer, target-input adaptation, and target-label adaptation separate in the reports. [M1 S02 — probing control tasks](https://aclanthology.org/D19-1275/), [M2 T27 — transfer settings in IGLUE](https://proceedings.mlr.press/v162/bugliarello22a.html).
-
-### 12.2 Experiments to start
+## 12. Phase 2 pooling contrasts
 
 #### E29. Does mean pooling reduce the paired transfer gap?
 
@@ -973,77 +688,13 @@ See [phase2.md](phase2.md) for the five-stage execution order, shared work and p
 
 **Decision.** A supported reduction with a useful target diagonal justifies treating pooling as a contributor and testing E30. A remaining consequential gap leaves readout incompatibility open and admits E11. A similar reduction under caption-only weakens an account that requires image input. Imprecise reduction or residual estimates leave the corresponding question open. Independent fits at each pooling are part of this estimand. [M1 S05 — pooled and final-position probes](https://arxiv.org/abs/2606.01679), [M2 T40 — separating transfer and prediction](https://arxiv.org/abs/2101.11109).
 
-#### E07. Does the pattern survive another released caption?
-
-**Why now.** E01 showed directional gaps, and E03 established strong caption-only lexical signal. One original caption draw cannot establish stability to which description of the image was selected.
-
-**Comparison.** Begin with the existing E07 question, using a cheaper frozen-head screen before its full refit. Audit the pinned original-caption inventory and preselect draws 1 and 2 through the established deterministic selector. Record exact repeated text and caption IDs. On supported same-image cohorts compare each draw to draw 0 with the same frozen source and receiving-context heads, separately at each pooling. Count how many views actually changed for every context. Report the paired draw change in the transfer contrast, both absolute diagonal/transfer changes, and the pooling interaction using only matched views. Include a matched draw-0 result for the subset with genuinely changed captions and any restricted macro. If distinct draws or category support are sparse, report the coverage limitation before launching model runs. Reuse draw-0 activations and any byte-identical inputs under the same verified execution policy.
-
-**Decision.** Stable gaps across eligible views support pursuing a portability account. If the gap or ordering depends materially on the selected views, narrow the claim to the view or run the existing E07 refit extension with each draw's FIT and DEV-S counterparts. The frozen screen measures test-view sensitivity given heads trained on draw 0. The refit extension additionally changes the head's training view. An observed draw effect cannot distinguish wording from semantic content. [M2 T27 — explicitly separated settings](https://proceedings.mlr.press/v162/bugliarello22a.html).
-
-#### E17. Does probability calibration transfer?
-
-**Why now.** E01 showed a mismatch between ranking and proper losses. E19's selective-risk support limits leave the reliability question unresolved. A no-GPU probability diagnostic has higher decision value than immediately fitting a correctness head.
-
-**Comparison.** Use the combined last-caption midpoint logits for both checkpoints and the raw-versus-calibrated arms in E17. Keep one selected source head per source context. For each model, reuse the four source DEV-C diagonal score routes and compute the 12 missing source-on-target DEV-C routes once from verified cached target features. The target calibrator must see the **same frozen source head scored on that target's DEV-C inputs**. A target-trained head's diagonal is a separate reference. Fit positive temperature and positive temperature plus intercept under the same fixed category weights and objective on source DEV-C and separately on target DEV-C. Evaluate all arms on common SCREEN cells. Compare paired Brier and log-loss improvements against raw scores and the fixed FIT-prior reference. Verify per-category AUROC/AP invariance up to ties and numerical tolerance, and report 0.5 decision changes separately. Keep the original E19 cutoffs and claims scoped to their raw policy.
-
-**Decision.** If source calibration improves proper losses on supported routes, retain a portable probability correction as a direction. If only target calibration improves them, retain probability-scale transfer under target supervision as the narrower direction. If improvements are small with informative intervals, park these calibrator forms in this setting. Ranking gaps require separate evidence either way. [M1 S33 — decision confidence](https://arxiv.org/abs/2605.31220), [Temperature scaling](https://proceedings.mlr.press/v70/guo17a.html).
-
-### 12.3 Experiments gated by the first results
-
 #### E30. Does a fixed head benefit from different pooling?
 
 When E29 establishes consequential gap reduction, cross the two cached feature poolings with the two corresponding source heads at the combined midpoint. Apply each whole head, including its original scaler, unchanged to last-caption and caption-mean features in the same residual-stream basis. Reuse E01/E04's matched cells. Score the two crossed arms on the exact target rows and assert feature width, hook, checkpoint and input provenance before using either. Use separate source and receiving-context heads in each arm to report both the matched transfer gap and the absolute outcomes. Compute the effect of switching features for each fixed head, and their paired interaction. Retain the original training and regularization identities. The interaction compares two fitted systems and can include their fit differences. Gains for a fixed head support a feature-view contribution without refitting. Gains requiring a matching pooled head support a head–pooling dependency. Crossed-head failure in both directions may reflect an off-distribution feature swap, which limits the mechanism claim. [M1 S05 — readout location](https://arxiv.org/abs/2606.01679), [M2 T40 — separating representations and predictors](https://arxiv.org/abs/2101.11109).
 
-#### E11. Can simple FIT feature statistics narrow the residual gap?
-
-When E29 leaves a supported residual at caption-mean midpoint, test E11 on that fixed representation and all directed routes. Use paired image populations on FIT to estimate source/target feature means and scales from training inputs. Keep the unchanged head and source scaler in every arm. Compare the identity, mean shift and mean-plus-diagonal-scale variants, with a fixed scale floor and the unchanged target-fit diagonal as an accessibility reference. A mean shift is a constant logit offset for a linear head with a fixed affine scaler, so its within-category ranking should stay invariant. Treat that as a control. Separate proper-loss changes from ranking changes under diagonal rescaling, and label both maps as target-input-informed. Material discriminative recovery supports a narrow covariate-scale account. Loss-only recovery belongs with E17's probability story. A precise lack of benefit weakens these simple transformations in this setting and provides a cleaner prerequisite for deciding whether E12 is warranted. [M2 T04 — normalization and mapping constraints](https://aclanthology.org/D16-1250/).
-
-### 12.4 Decision boundary after the round
-
-Report each direction as **retain**, **revise**, **park within tested scope** or **insufficient evidence**. Record the exact comparison, effect, interval, denominators, strongest contrary evidence, and remaining alternative explanation. Several directions can survive independently. Reserve focused competing-explanation work for the supported questions that remain after this round.
-
-The remaining cards stay in the catalog. E05/E06/E15 wait for a specific capacity, sample or rank limitation. E08 can localize a draw or pooling sensitivity to measured surface features, while E09/E18 need adequate stratum support and a specific heterogeneity claim. E10/E12/E13/E14/E22 wait for a residual that calls for geometry, an alignment objective or shared slopes beyond simple controls. E20 needs enough out-of-fold decision errors and a reason to learn a correctness score beyond the calibration checks. E21/E26 can address deeper layer-specific questions after the pooling dependency is understood. E23/E24 require changed visual inputs or a supported common terminal site, so they are candidates if the results leave a specific visual-input question. E27 separates training-view diversity from test-view sensitivity if E07 warrants it. E28 addresses co-occurrence extrapolation and remains separate until a support-shift question earns priority. G7 remains outside this round.
-
-Persist only reusable alternate-view features and verified completed comparison outputs, plus DEV-C score blocks and fitted calibrator or transform parameters reused downstream. Reuse the accepted features, logits and resampling identities where compatible. Intermediate metric arrays and plotting inputs can stay in memory. No experiment in this section has been run, and the designs carry no novelty claim.
-
-### 12.5 Alternatives that need new inputs or fits
-
-Select for decision value first. Reuse is a way to save time after a comparison earns its place. The five scheduled Phase 2 designs address the observed pooling, caption-selection and probability questions. They leave a separate visual-input question open. Keep the following alternatives visible when deciding what to prioritize after the first results.
-
-| Candidate | New work and distinct decision | When it earns a run |
-|---|---|---|
-| **E23 — Change the image while holding the caption fixed** | New VLM forwards on crossed image–caption pairs. Compare a category score for the same native caption with a released positive image and a released negative image. This tests sensitivity to the image under a fixed text input. E02 changes whether an image is present, and E07 changes the caption for an unchanged image. | **Strongest fresh-input alternative.** Phase 1's strong shallow-caption reference and visual-only probes motivate it already. Prioritize it over E30 or E11 if deciding whether the readout responds to changed visual evidence would change the direction of the focused study more than understanding its pooling or transfer behavior. |
-| **E14 — Shared slopes versus context-specific slopes** | Fit new common and context-adjusted category heads with equal image weight and matched selection rules. This tests whether a single supervised category rule can work across released caption contexts. | Prioritize if the central question is whether a common fitted rule exists. E11 tests what happens when the original source head stays fixed, so it cannot answer this question. |
-| **E24 — Change modality order** | New VLM forwards for both orderings at the same verified terminal site after both modalities. This tests whether input layout changes accessibility or portability. | Consider when input layout becomes the question and both checkpoints' actual serialization and terminal site are verified. Phase 1 did not validate that optional shared site. |
-
-For E23, a useful first implementation pairs disjoint SCREEN images with opposite known labels within each supported category and uses both captions as anchors. Evaluate authentic and crossed image–caption combinations, reuse the same pairs across contexts and keep the head fixed. Pair selection uses only released labels and metadata. Report the paired signed score change in both caption directions and the actual support before interpreting aggregate behavior. The swapped combinations can be off-distribution, and released image labels do not certify what the caption mentions. This supports a bounded claim about readout sensitivity to the image. It cannot establish the cause of a language gap or define a hallucination target.
-
-These alternatives are candidates for selection. The existing Stage 1 specification and five-experiment schedule remain the implementation scope unless a replacement is chosen.
-
 ## 13. Post-Phase-1 and post-Phase-2 candidate preliminary experiments (E31–E45)
 
 Added 20 November 2026 from a systematic pass over [M1.md](M1.md), [M2.md](M2.md) and [research.md](research.md), evaluating the [Phase 1 results review](phase1.md#phase-1-results-review--19-november-2026) and the [Phase 2 results review](phase2.md#phase-2-results-review--decision-register--20-november-2026) **individually** and **without restricting candidates to reusing Phase 1 artifacts**. All 15 additions (`E31–E45`) are non-overlapping with `E01–E30`, preserve the shared image-ID partitions (`FIT` / `DEV-S` / `DEV-C` / `SCREEN`; **`CONFIRM` stays closed**), require zero new human annotation, translation, native lexical checking or base-model weight updates, and remain candidate preliminary proposals rather than completed runs or novelty claims.
-
-| ID | Trigger source | Question scope | Artifact / compute mode | Core method lineage |
-|---|---|---|---|---|
-| **E31** | Phase 1 review | G9–Q6 | Fresh GPU extraction (decoder visual tokens + attention) | S05, S47, S24, S49, T31 |
-| **E32** | Phase 1 review | G9–Q6 (`Q11` aspect) | New CPU multi-source fits (can reuse features or fresh sites) | S39, T23, T27, T38, S40 |
-| **E33** | Phase 1 review | G9–Q6 | New CPU language-ID & subspace fits | S29, S45, S17, S46 |
-| **E34** | Phase 1 review | G9–Q6 | Fresh GPU extraction (vocab logits / affine lens) | S23, S29, S07, S19, T22 |
-| **E35** | Phase 1 review | **G7 (Ongoing)** | Fresh GPU structured generation + constrained scoring | S24, S04, S32, S05, T15 |
-| **E36** | Phase 1 review | **G7 (Ongoing)** | Fresh GPU retrieval-augmented / guided generation | T59, T60, T42, S24, S33 |
-| **E37** | Phase 1 review | **G2–Q2 (Standby)** | New CPU fits on released En/Hi mention proxies | S16, S25, T45, `research.md` |
-| **E38** | Phase 1 review | **G14–Q12 (Standby)** | Fresh GPU cue-conflict forwards + generation | S06, S24, S32, T62 |
-| **E39** | Phase 2 review | G9–Q6 | Fresh GPU extraction (fine-grained within-caption positions) | S05, S15, S06, S29, T10 |
-| **E40** | Phase 2 review | G9–Q6 | CPU crossed scoring across all 4 depths + `caption_only` | S05, S31, S16, T40 |
-| **E41** | Phase 2 review | G9–Q6 | CPU label-free covariance whitening + `E11 × E17` ladder | T04, T14, T27, S33, S39 |
-| **E42** | Phase 2 review | G9–Q6 | New CPU L1/ElasticNet sparse fits & coordinate overlap | S38, S41, S30, S44 |
-| **E43** | Phase 2 review | G9–Q6 | CPU nested DEV-C few-shot curves + per-category shrinkage | S33, S12, T27 |
-| **E44** | Phase 2 review | G9–Q6 | CPU E19 selective-risk re-evaluation under Phase 2 arms | S33, S47, T27 |
-| **E45** | Phase 2 review | G9–Q6 | CPU difference-of-means prototypes & CSLS neighbor readouts | S20, T02, T05, T42 |
-
----
 
 ### 13.1 Candidates motivated by the Phase 1 review (evaluated independently of Phase 2)
 
@@ -1358,3 +1009,39 @@ The Phase 2 review resolved all six directions with narrow intervals (`valid_dra
 **Interpretation limit:** Non-parametric neighbor/prototype scores are not calibrated probabilities and can be sensitive to category prevalence and co-occurrence (`S20`, `T05`, `M2 §7.2`).
 
 **Method lineage:** S20, T02, T05, T42.
+
+## 14. Additional preliminary candidate from Phase 1–3 outcomes
+
+The independent candidate screen used the measured results in `phase1.md`, `phase2.md` and `phase3.md`. E46 was completed in Phase 3 Part 3. Its [decision register and model outputs](phase3.md#e46-results-review--21-november-2026) are available.
+
+#### E46. Does stable average transfer conceal changes in individual category decisions across caption views?
+
+**Why this test.** Phase 1 E25 found substantial same-image disagreement between caption languages with a fixed head. Phase 2 E07 found relatively small changes in average transfer gaps across alternative captions on its supported views, leaving open whether gained and lost decisions canceled in the aggregate. Phase 3 E40 found a head-by-pooling interaction even with captions alone. E23 observed different image-swap responses across matched pool/head systems. This motivates measuring individual decision turnover directly.
+
+**Comparison.** At the two fixed midpoints, use the existing combined-input draw-0 and draw-k scores, k in {1, 2}. On each pair of eligible target contexts, keep only images where both target captions actually changed from draw 0. Keep the image, category label, known mask, pooling, source head and 0.5 threshold fixed. Use source heads from outside the target pair for the primary transfer comparison. For target contexts A and B, compare the average decision disagreement over **A0↔Ak and B0↔Bk** against the average over **A0↔B0 and Ak↔Bk**. The contrast uses the same four predictions per image and category. Calculate it separately for the matched last-caption and caption-mean systems, then compare the two within-versus-between contrasts using common image draws. The matching head changes with pooling across systems, so this comparison estimates a system difference. Report class-stratified correct-to-wrong and wrong-to-correct changes within contexts, common errors, and absolute accuracies on exactly those cells. Use Kendall's tau-b between the paired score rankings over the same images as a secondary check of whether threshold flips coincide with changes in ordering. Mark constant rankings undefined. Prior work evaluates response consistency across rephrasings and languages. Here the endpoint is frozen-readout turnover across independently authored caption views. [MM-R³](https://aclanthology.org/2025.findings-acl.246/), [VQA-Rephrasings](https://openaccess.thecvf.com/content_CVPR_2019/html/Shah_Cycle-Consistency_for_Robust_Visual_Question_Answering_CVPR_2019_paper.html), [Traveling Across Languages](https://arxiv.org/abs/2505.15075)
+
+**Validity and feasibility.** The released SCREEN captions and labels reproduce draw 0 and give paired changed-text intersections of 103/101 images for English–Hindi, 92/89 for English–Telugu and 105/97 for Hindi–Telugu (draws 1/2). Using the established 20-known-positive and 20-known-negative floor in every pair and draw, the common panel contains seven primary roots (body part, building, clothing, furniture, person, plant and sky). Bind that restricted panel and verify the support on the actual score joins before analysis. Use the same panel for both models and both poolings. Bengali may be a source head but has no E07 alternate target caption. Keep sparsely supported error strata descriptive and report the counts. Bootstrap by image with common draws across pools, heads, languages and repeated captions. Verify zero disagreement for identical reused views as a join and determinism control. Authenticate the model, caption IDs, pool and head lineage for the E07 predictions and the draw-0 anchors. This can run on CPU if the saved prediction inventory is complete. A compatible fresh score is acceptable where a needed reusable artifact is missing. Only caption and label metadata were checked for this design. Keep `CONFIRM` closed. The result applies to these paired changed-caption subsets. Caption selection, wording and mentioned content all vary, so the difference between within- and between-context disagreement cannot identify a causal effect of language.
+
+**Decision.** Before examining the new statistic, set a minimum decision-relevant turnover rate and a practical equivalence margin for the paired difference. Prioritize caption-view robustness if within-context turnover is substantial and the interval for the difference lies within the equivalence margin. A decision-relevant excess of between-context turnover motivates a caption-context portability question. Credit the mean-pooling system with better decision stability only if changes in absolute errors and common wrong decisions support that interpretation. Small or imprecise effects leave the candidate in reserve.
+
+**Why one addition.** Another cross-depth/grid scan would largely repeat E39/E40. A larger map or a new learned correctness head would add capacity before establishing what the errors need. A default trial of extra calibration or selective-risk variants would revisit E41/E44 without a distinct decision. This test isolates an unresolved instance-level question left by the completed runs.
+
+## 15. Preliminary reserve after E46
+
+These two candidates can be run independently. Neither is a prerequisite for starting the chosen post-preliminary study. Both use released image-presence labels and keep CONFIRM closed.
+
+#### E47. When two caption contexts flag equally many images, do they still flag different images?
+
+**Evidence and decision.** E25 found cross-context disagreement at 0.5. E17 showed that a rank-preserving calibration can change decisions. E46 found that the caption-mean system disagreed more often between languages than between alternate captions within one language, by 14.34 points in Qwen and 4.90 in Gemma. A context-wide score shift could move images past 0.5 while preserving their order perfectly. Alternatively, a change of context could change *which* images get prioritized. E46's full-list Kendall correlation and E19/E44's retention of confident decisions do not measure membership of the positive set at a common size.
+
+**Comparison.** Freeze the E46 caption-mean midpoint systems, two outside-pair heads, seven roots, both alternate draws and the English/Hindi/Telugu paired cohorts. Within each head, root, pair and draw, rank the same known images separately in each of the four caption views. Give all four views the same positive-call budget: set the fraction to the root's released FIT prevalence, then round to the nearest image. This rule uses no SCREEN outcomes. Compute the fraction of images selected in exactly one view per edge. Compare the same two between-context edges against the two within-context edges as in E46. Report the fixed-0.5 result on these identical images alongside the equal-budget result, plus the change in the fraction of true positives among selected images. The latter distinguishes replacing a correct selection with an error from exchanging two equally valid selections.
+
+**Checks and interpretation.** Require nonempty selected and unselected sets. Report the score ties at the selection boundary and bound the membership contrast over admissible tied selections if ties could change the decision. Recompute ranks and budgets inside each shared image bootstrap draw, keeping repeated copies of an image together through fractional weighting at the boundary. Verify that identical rankings under a strictly increasing score transformation give zero turnover at equal budgets. Freeze a practical margin before scoring (proposed ±2 percentage points). If the between-minus-within interval clears +2 points in both checkpoints, pursue context-dependent image prioritization. If both intervals lie inside the margin despite the positive fixed-threshold gaps, prioritize operating-point sensitivity at this budget. Other outcomes remain model-specific or unresolved. This is a retrospective cohort comparison. It cannot identify a language effect or establish how a threshold would perform on future images.
+
+#### E48. Does combining independent image and caption scores explain the transfer performance of the joint readout?
+
+**Evidence and decision.** In E02 the image-only encoder already reached 0.947/0.945 AUROC in Qwen/Gemma, while adding the image to the caption raised midpoint AUROC by 0.062/0.012. E29 and E40 showed how strongly the joint readout depends on pooling. E23 found that changing the image moves joint scores even with the caption fixed. None measured what a simple combination of the separately read image and caption could recover on the *same images*. This comparison can distinguish three useful leads: visual evidence alone suffices at this endpoint, the unimodal scores have complementary transferable information, or the joint representation offers an additional advantage.
+
+**Comparison.** Use authentic draw-0 captions in all four languages, both models, the released 14-root primary panel and known mask. Use the image encoder and the caption-only and image-plus-caption midpoint caption-mean readouts. Where necessary, score frozen heads afresh, including on source DEV-C. For each source, standardize the two unimodal logits per root using source DEV-C only. Choose one mixing weight shared across roots on that source's DEV-C by macro AUROC from {0, .25, .5, .75, 1}; settle ties by a fixed rule before scoring. Freeze the mixture for all three other target languages. Retain both single-score endpoints and the joint score. The image-only component is the same per image in all languages. Use identical image IDs and masks in every arm. Require all primary roots to have estimable heads, both classes and nonconstant calibration inputs in the source panel, and publish support by root. An unsupported panel leaves the primary comparison unresolved.
+
+**Readout and stopping rule.** Compare the mixture with *each* unimodal endpoint and the joint readout using paired AUROC differences on the 12 transfer routes. Show the four diagonals and absolute AUROCs to detect a small transfer gap caused by a low diagonal. Bootstrap shared image IDs across arms, routes and roots, conditional on the source-fitted rule. Freeze ±0.01 macro AUROC as the proposed practical margin before opening new comparisons. A mixture beating both components beyond the margin in both models supports following up complementary signals. A joint score also beating the mixture beyond the margin motivates testing information available in the joint readout. If image-only is equivalent to both the mixture and the joint score, deprioritize fusion for broad presence. If image-only outperforms both, investigate loss of visual discrimination after caption conditioning. Use paired intervals for all decisions and retain mixed or imprecise outcomes as such. Any joint advantage is relative to this additive baseline; nonlinear interactions and causal use require separate evidence.

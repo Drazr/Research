@@ -1,0 +1,134 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\sffamily
+\pgfplotsset{
+    /pgfplots/ybar legend/.style={
+        /pgfplots/legend image code/.code={
+            \draw[##1,/tikz/.cd,yshift=-0.25em,rounded corners=1pt] (0cm,0cm) rectangle (0.6em,0.6em);
+        }
+    }
+}
+\begin{axis}[
+    name=resLeft,
+    width=0.43\textwidth,
+    height=4.15cm,
+    ybar=2.5pt,
+    bar width=8.5pt,
+    axis x line*=bottom,
+    axis y line*=left,
+    axis line style={igSlate!75, line width=0.6pt},
+    xtick={1,2,3},
+    xticklabels={Aya-Vision-8B,Qwen2.5-VL-3B,Gemma-3-4B},
+    ymin=-0.024, ymax=0.165,
+    ytick={0.00,0.05,0.10,0.15},
+    scaled y ticks=false,
+    yticklabel style={font=\scriptsize, text=igSlate!90!black, /pgf/number format/fixed, /pgf/number format/precision=2},
+    xticklabel style={font=\scriptsize, text=black},
+    ylabel={Contradictory $\Delta\text{AUROC}$ (\textsc{screen})},
+    label style={font=\scriptsize, text=black},
+    enlarge x limits=0.26,
+    ymajorgrids=true,
+    xmajorgrids=false,
+    grid style={dashed, igSlate!22},
+    legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, font=\fontsize{6}{6.8}\selectfont, draw=none, fill=none, column sep=6pt},
+]
+\draw[igSlate!65, line width=0.6pt] (axis cs:0.35,0) -- (axis cs:3.65,0);
+
+\addplot[fill=igSlate!60, draw=none, rounded corners=1.2pt] coordinates {
+    (1, 0.073)
+    (2, 0.001)
+    (3, 0.001)
+};
+\addlegendentry{Midpoint $L/2$ ($\Delta\text{AUROC}$)}
+
+\addplot[fill=igBlue, draw=none, rounded corners=1.2pt] coordinates {
+    (1, 0.082)
+    (2, 0.121)
+    (3, -0.006)
+};
+\addlegendentry{Final block $L$ ($\Delta\text{AUROC}$)}
+
+\addplot[fill=igTeal, draw=none, rounded corners=1.2pt] coordinates {
+    (1, 0.098)
+    (2, 0.130)
+    (3, 0.000)
+};
+\addlegendentry{Final block $L$ Spec.\ (vs.\ $R_{\text{ctrl}}$)}
+
+\node[font=\fontsize{5.8}{6.5}\selectfont, text=black!85, anchor=south] at (axis cs:0.72, 0.074) {$0.073$};
+\node[font=\fontsize{5.8}{6.5}\selectfont, text=black!85, anchor=south] at (axis cs:1.00, 0.084) {$0.082$};
+\node[font=\fontsize{5.8}{6.5}\selectfont, text=black!85, anchor=south] at (axis cs:1.28, 0.100) {$0.098$};
+\node[font=\fontsize{5.8}{6.5}\selectfont, text=black!85, anchor=south] at (axis cs:1.72, 0.003) {$0.001$};
+\node[font=\fontsize{5.8}{6.5}\selectfont, text=black!85, anchor=south] at (axis cs:2.00, 0.122) {$0.121$};
+\node[font=\fontsize{5.8}{6.5}\selectfont, text=black!85, anchor=south] at (axis cs:2.28, 0.132) {$0.130$};
+\node[font=\fontsize{5.8}{6.5}\selectfont, text=black!85, anchor=north] at (axis cs:3.00, -0.006) {$\approx 0$};
+\end{axis}
+\node[font=\small\bfseries, anchor=south, text=black] at ([yshift=26pt]resLeft.north) {(a) Ranking Rescue (4-Lang Mean)};
+
+\begin{axis}[
+    name=resRight,
+    at={(resLeft.east)},
+    anchor=west,
+    xshift=1.95cm,
+    width=0.40\textwidth,
+    height=4.15cm,
+    axis x line*=bottom,
+    axis y line*=left,
+    axis line style={igSlate!75, line width=0.6pt},
+    xtick={1,2,3,4},
+    xticklabels={\texttt{bn},\texttt{en},\texttt{hi},\texttt{te}},
+    xmin=0.75, xmax=4.25,
+    ymin=-0.018, ymax=0.013,
+    ytick={-0.015,-0.010,-0.005,0.000,0.005,0.010},
+    scaled y ticks=false,
+    yticklabel style={font=\scriptsize, text=igSlate!90!black, /pgf/number format/fixed, /pgf/number format/precision=3},
+    xticklabel style={font=\scriptsize, text=black},
+    ylabel={Neutral $\Delta\text{AUROC}$ (\textsc{screen})},
+    label style={font=\scriptsize, text=black},
+    grid=major,
+    grid style={dashed, igSlate!22},
+    legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, font=\fontsize{6}{6.8}\selectfont, draw=none, fill=none, column sep=6pt},
+]
+\fill[igCoral!12, opacity=0.8] (axis cs:0.75,-0.018) rectangle (axis cs:4.25,-0.010);
+\draw[igSlate!55, line width=0.6pt] (axis cs:0.75,0.000) -- (axis cs:4.25,0.000);
+\draw[igCoral, dashed, line width=0.9pt] (axis cs:0.75,-0.010) -- (axis cs:4.25,-0.010);
+\node[font=\fontsize{5.8}{6.5}\selectfont, text=igCoral!90!black, anchor=west] at (axis cs:0.82,-0.0162) {Safety gate ($-0.010$)};
+
+\addplot[color=igCoral, dashed, mark=triangle*, mark options={fill=igCoral, draw=white, line width=0.4pt}, line width=1.1pt] coordinates {
+    (1, -0.014)
+    (2, -0.013)
+    (3, -0.005)
+    (4, -0.012)
+};
+\addlegendentry{Aya $L/2$ (combined)}
+
+\addplot[color=igTeal, mark=square*, mark options={fill=igTeal, draw=white, line width=0.5pt}, line width=1.1pt] coordinates {
+    (1, 0.007)
+    (2, 0.008)
+    (3, 0.006)
+    (4, 0.004)
+};
+\addlegendentry{Aya $L$ (truth steer)}
+
+\addplot[color=igBlue, mark=*, mark options={fill=igBlue, draw=white, line width=0.5pt}, line width=1.1pt] coordinates {
+    (1, 0.005)
+    (2, 0.004)
+    (3, 0.003)
+    (4, 0.004)
+};
+\addlegendentry{Qwen $L$ (truth steer)}
+
+\addplot[color=igSlate, dotted, mark=diamond*, mark options={fill=igSlate, draw=white, line width=0.4pt}, line width=1.0pt] coordinates {
+    (1, -0.004)
+    (2, -0.004)
+    (3, 0.002)
+    (4, -0.001)
+};
+\addlegendentry{Gemma $L$ (truth steer)}
+\end{axis}
+\node[font=\small\bfseries, anchor=south, text=black] at ([yshift=26pt]resRight.north) {(b) Neutral Safety Gate Across Scripts};
+\end{tikzpicture}
+\caption{\textbf{Depth-localized causal rescue and neutral safety trade-off on exploratory \textsc{screen} ($n = 360$, \S\ref{sec:rescue}).} \textbf{(a)} Four-language mean contradictory-cue AUROC gain and within-stage specificity above norm-matched orthogonal random controls ($R_{\text{ctrl}}$): midpoint ($L/2$) steering is overwritten downstream in Qwen ($+0.001$), whereas final-layer ($L$) label-free truth steering ($\alpha = 8.0$) restores $+0.121$ (Qwen) and $+0.082$ (Aya) while beating matched random controls ($+0.130$ and $+0.098$). \textbf{(b)} Neutral-arm non-harm check: midpoint intervention on Aya violates the $-0.010$ safety gate in $3/4$ languages ($-0.014$ to $-0.005$), whereas final-layer steering preserves or slightly improves neutral accuracy across all checkpoints. Per-language CIs and held-out \textsc{confirm} bounds appear in Table~\ref{tab:rescue} and Appendix~\ref{app:rescue}; because $L/2$ and $L$ runs differ in cohort and \textsc{dev}-selected recipes, specificity holds strictly within stage.}
+\label{fig:rescue}
+\end{figure*}

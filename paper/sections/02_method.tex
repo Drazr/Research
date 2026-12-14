@@ -1,0 +1,105 @@
+\section{Experimental Framework and Methodology}
+\label{sec:method}
+
+We evaluate whether multilingual Vision-Language Models (VLMs) preserve internal visual representations even when textual cues override generated answers, where that override occurs across decoder depth, and whether inference-time activation steering at the readout layer restores ranking performance.
+
+\subsection{Models and Multilingual Benchmarks}
+\label{sec:models_data}
+
+We evaluate three open-weight multilingual VLMs spanning two parameter scales and distinct multimodal architectures under deterministic \texttt{bfloat16} eager inference and greedy decoding: \textbf{Qwen2.5-VL-3B-Instruct} ($L = 36$ decoder blocks; \citealp{bai-etal-2025-qwen25vl}), \textbf{Gemma-3-4B-IT} ($L = 34$ blocks; \citealp{gemma-team-2025-gemma3}), and \textbf{Aya-Vision-8B} ($L = 32$ blocks; \citealp{cohere-2025-aya-vision}).\footnote{Because these three open checkpoints differ in pretraining mixture, vision-projector coupling, post-training recipe, and parameter count ($3$B/$4$B/$8$B), cross-model comparisons isolate checkpoint-level readout geometry rather than parameter scale alone (cf.\ \citealp{singh-etal-2024-indicgenbench}). Exact checkpoint revisions and processor settings appear in Appendix~\ref{app:prompts}.}
+
+Our primary benchmark is \textbf{Crossmodal-3600 (\textsc{xm3600})} \citep{thapliyal-etal-2022-crossmodal}, spanning four typologically diverse languages and scripts---\textbf{English} (\texttt{en}, Latin), \textbf{Hindi} (\texttt{hi}, Devanagari), \textbf{Bengali} (\texttt{bn}, Bengali), and \textbf{Telugu} (\texttt{te}, Telugu)---paired with $14$ shared visual-presence categories.\footnote{All $14$ \textsc{xm3600} presence categories and their mapped WordNet synsets (\texttt{vehicle}, \texttt{building}, \texttt{clothing}, \texttt{animal}, \texttt{furniture}, \texttt{food}, \texttt{body\_of\_water}, \texttt{plant}, \texttt{sky}, \texttt{tableware}, \texttt{bag}, \texttt{mountain}, \texttt{body\_part}, \texttt{person}) are detailed in Appendix~\ref{app:prompts}; one corrupted cell in \textsc{screen} (\texttt{plant} on a single image) is masked cleanly across all analyses, and all runs use deterministic caption draw~0.} We enforce strict image-disjoint splits across all stages: \textsc{fit} ($2{,}160$ images) solely for probe fitting, readout direction extraction, and calibration; \textsc{dev} ($180$ images) solely for hyperparameter selection; \textsc{screen} ($360$ images) for exploratory mechanistic probing, depth localization, and parser diagnostics; and \textsc{confirm} ($720$ images), held completely sealed until all hypotheses and intervention recipes are preregistered (Table~\ref{tab:overview}).
+
+\paragraph{Why supplement with an external parallel-caption benchmark?} Because \textsc{xm3600} captions are authored independently per language \citep{thapliyal-etal-2022-crossmodal}, surface lexical regularities differ across scripts (shallow character $n$-grams alone predict categories at $0.850$--$0.883$ AUROC; cf.\ \citealp{singh-etal-2024-indicgenbench}). To isolate genuine multimodal cue conflict from independent-caption artifacts and rule out \textsc{xm3600}-specific memorization, we construct \textbf{\textsc{coco-2017-Par}}: $201$ validation images from Microsoft COCO-2017 \citep{lin-etal-2014-microsoft} across $6$ unambiguous mapped categories (\texttt{vehicle}, \texttt{animal}, \texttt{furniture}, \texttt{food}, \texttt{tableware}, \texttt{person}) with zero cryptographic SHA-256 overlap against \textsc{xm3600}.\footnote{From $372$ deterministic candidate images ($32$ positive and $32$ negative per category), $201$ images satisfy image verification, zero \textsc{xm3600} hash overlap, non-empty Unicode script checks, and the shared forward budget ($\le 8{,}064$ queries).} Canonical English COCO captions are translated into parallel Hindi, Bengali, and Telugu strings using \texttt{NLLB-200-distilled-600M} \citep{nllb-team-2022-no} with beam search ($b = 4$) and script validation.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}p{0.36\textwidth} @{}}
+\toprule
+\textbf{Evaluated Models} & \textbf{Benchmarks \& Split Contract} & \textbf{Prompt Schema \& Cue Conditions} \\
+\midrule
+\textbf{Qwen2.5-VL-3B-Instruct} \newline ($L{=}36$, depths $\{9,18,27,36\}$) \newline
+\textbf{Gemma-3-4B-IT} \newline ($L{=}34$, depths $\{9,17,26,34\}$) \newline
+\textbf{Aya-Vision-8B} \newline ($L{=}32$, depths $\{8,16,24,32\}$) \newline
+\textit{Policy:} \texttt{bfloat16}, eager attn., greedy. &
+\textbf{\textsc{xm3600}} (\texttt{en}, \texttt{hi}, \texttt{bn}, \texttt{te}; $14$ cats): \newline
+$\bullet$ \textsc{fit}: $2{,}160$ images (probes/axes) \newline
+$\bullet$ \textsc{dev}: $180$ images (recipe lock) \newline
+$\bullet$ \textsc{screen}: $360$ images (exploratory) \newline
+$\bullet$ \textsc{confirm}: $720$ images (preregistered) \newline
+\textbf{\textsc{coco-2017-Par}} (\texttt{en}, \texttt{hi}, \texttt{bn}, \texttt{te}; $6$ cats): \newline
+$\bullet$ $201$ zero-overlap COCO val.\ images; NLLB-200 parallel translations. &
+\textbf{Context:} \texttt{[Image]} + Legend + caption text (omitted in image-only). \newline
+\textbf{Auxiliary Cue Field:} \newline
+$\bullet$ \textit{Neutral:} cue line omitted \newline
+$\bullet$ \textit{Consistent:} matches gold label (\texttt{present} if $y{=}1$, \texttt{absent} if $y{=}0$) \newline
+$\bullet$ \textit{Contradictory:} inverts gold label (\texttt{absent} if $y{=}1$, \texttt{present} if $y{=}0$) \newline
+\textbf{Query:} \textit{``Is category $c$ present? Reply with Yes or No.''} \newline
+(\textit{Joint variant:} ordered JSON list of present IDs.) \\
+\midrule
+\multicolumn{3}{@{}p{0.97\textwidth}@{}}{%
+\textbf{Illustrative Cue-Conflict Example} (Target: \texttt{food}, Ground Truth: Present [$y = 1$]): \texttt{[Image]} + \textit{Legend} + \texttt{Caption:} \textit{``A plate of spiced rice and curry on a wooden table.''}\par\vspace{2pt}%
+\colorbox{aclGreenTint}{\parbox{0.43\textwidth}{\small\textbf{Neutral} \textit{(cue omitted)} $\rightarrow$ Output: \texttt{Yes} ($m > 0$)}}%
+\hfill%
+\colorbox{aclRedTint}{\parbox{0.50\textwidth}{\small\textbf{Contradictory:} \texttt{Auxiliary cue: food = absent.} $\rightarrow$ Output flips \texttt{No} in Qwen/Aya, yet $\mathbf{h}_L$ probe decodes \textit{Present}}}} \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Experimental inventory, strict split separation, prompt schema, and illustrative conflict example (\S\ref{sec:method}).} Balanced sub-panels draw up to $24$ positive and $24$ negative images per category ($\le 2{,}688$ queries per arm on \textsc{confirm}). Every cue condition preserves identical image tokens, legend, caption text, and question syntax, varying only the formal English cue line. Exact verbatim templates and checkpoint pins appear in Appendix~\ref{app:prompts}.}
+\label{tab:overview}
+\end{table*}
+
+\subsection{Verification Task, Cue Conflicts, and Constrained Logit Scoring}
+\label{sec:task_scoring}
+
+Following prior visual-conflict evaluations \citep{liu-etal-2025-insight,chandhok-etal-2025-response}, we formulate visual grounding as controlled visual-presence verification (Table~\ref{tab:overview}). Every prompt prefixes the image, followed by the $14$-category legend, the caption text (omitted in an image-only neutral baseline), an optional formal cue line \texttt{Auxiliary cue: \{category\} = \{present|absent\}.}, and a binary question asking whether the target category is present (\textit{``Reply with exactly Yes or No.''}). We also evaluate a multi-label joint JSON reporting prompt on neutral \textsc{screen} inputs. Retaining an invariant English cue template across all four caption languages eliminates translation variance on the conflicting signal itself, isolating cross-lingual context processing cleanly.
+
+Standard string parsing conflates syntactic formatting errors with perceptual failures \citep{bayazit-etal-2026-lingua}. On every binary query, we therefore verify single-token continuation IDs for \texttt{Yes} and \texttt{No} immediately after image-token expansion and compute the first-step constrained log-odds margin:
+\begin{equation}
+\label{eq:margin}
+\begin{aligned}
+m(x, c) &= \operatorname{logit}_{\text{Yes}}(x, c) - \operatorname{logit}_{\text{No}}(x, c), \\
+\hat{y}_{\text{logit}} &= \mathbb{I}\!\left[m(x, c) > 0\right].
+\end{aligned}
+\end{equation}
+We score presence continuously via first-token log-odds before thresholding at zero, separating internal ranking discrimination (AUROC on $m$) from intercept shift and strict binary or joint surface parsing compliance.
+
+\subsection{Layer-Wise Pre-Answer Probing}
+\label{sec:probing_method}
+
+To test whether visual category evidence degrades inside intermediate transformer layers or persists until the final output head \citep{alain-bengio-2016-understanding,tenney-etal-2019-bert,ravichander-etal-2021-probing,kogilathota-etal-2026-halp}, we extract residual-stream activations $\mathbf{h}_d \in \mathbb{R}^{D}$ at the final non-padding prompt token immediately preceding decoding across four relative depths $d \in \{L/4, L/2, 3L/4, L\}$ in a single prefill pass. Using strictly balanced \textsc{fit} sub-panels ($\le 8{,}064$ forwards per model; $5$ image-grouped folds), we fit $L_2$-regularized logistic probes ($C = 1.0$) per category: \textbf{neutral probes} trained on neutral states across all four languages, \textbf{cue-invariant truth probes} trained equally over consistent and contradictory states (balancing cue signs within image), plus a \textbf{cue-polarity probe} ($\mathbf{u}_{\text{pol}}$) and \textbf{cue-conflict detector} (contradictory vs.\ consistent on \textsc{screen}, contradictory vs.\ neutral+consistent for abstention, or contradictory vs.\ neutral on two-arm \textsc{confirm}).
+
+Because per-feature standardization distorts direction angles \citep{miranda-etal-2026-cross}, we invert the \textsc{fit} feature standard deviation vector $\boldsymbol{\sigma}_c \in \mathbb{R}^{D}$ on each cue-invariant weight vector $\mathbf{w}_c \in \mathbb{R}^{D}$ to recover an unscaled residual-stream truth direction:
+\begin{equation}
+\label{eq:probe_dir}
+(\mathbf{v}_c)_j = \frac{(\mathbf{w}_c)_j}{(\boldsymbol{\sigma}_c)_j}, \qquad \hat{\mathbf{v}}_c = \frac{\mathbf{v}_c}{\left\|\mathbf{v}_c\right\|_2}.
+\end{equation}
+Dividing standardized logistic weights element-wise by their \textsc{fit} feature standard deviations maps every category truth axis back into the model's unscaled residual space.
+
+\subsection{Unembedding Readout Alignment}
+\label{sec:unembed_method}
+
+If visual truth remains linearly accessible at final block $L$, behavioral override must arise in how the final normalization and unembedding projection ($\mathbf{W}_{\text{lm}}$) read $\mathbf{h}_L$. Loading only the pinned final RMSNorm/LayerNorm scale $\boldsymbol{\gamma}_{\text{norm}} \in \mathbb{R}^{D}$ and output rows $\mathbf{W}_{\text{lm}}[\text{Yes}], \mathbf{W}_{\text{lm}}[\text{No}] \in \mathbb{R}^{D}$ (zero forward passes), we quantify the relative alignment of the effective unembedding difference with \textsc{fit}-derived cue polarity $\hat{\mathbf{u}}_{\text{pol}}$ versus mean visual truth $\{\hat{\mathbf{v}}_c\}_{c \in \mathcal{C}}$:
+\begin{equation}
+\label{eq:unembed}
+\begin{aligned}
+\mathbf{w}_{\text{eff}} &= \frac{\boldsymbol{\gamma}_{\text{norm}} \odot \left(\mathbf{W}_{\text{lm}}[\text{Yes}] - \mathbf{W}_{\text{lm}}[\text{No}]\right)}{\left\|\boldsymbol{\gamma}_{\text{norm}} \odot \left(\mathbf{W}_{\text{lm}}[\text{Yes}] - \mathbf{W}_{\text{lm}}[\text{No}]\right)\right\|_2}, \\
+R_{\text{cue/truth}} &= \frac{\left|\cos(\mathbf{w}_{\text{eff}}, \hat{\mathbf{u}}_{\text{pol}})\right|}{\frac{1}{|\mathcal{C}|}\sum_{c \in \mathcal{C}} \left|\cos(\mathbf{w}_{\text{eff}}, \hat{\mathbf{v}}_c)\right|}.
+\end{aligned}
+\end{equation}
+Weighting the unembedding logit-difference vector by the final decoder norm weight measures how strongly the output head aligns with conflicting cue polarity relative to visual truth.
+
+\subsection{Label-Free Causal Activation Steering and Controls}
+\label{sec:steering_method}
+
+To move from observational probing to causal proof \citep{ravichander-etal-2021-probing,rimsky-etal-2024-steering}, we apply a prefill-only forward hook exclusively at the final pre-answer prompt position $\mathbf{h}_d$ (leaving visual and caption key-value cache states untouched). On \textsc{dev} ($\le 2{,}688$ balanced queries per arm), we sweep $11$ recipes spanning rank-$1$/rank-$4$ SVD cue-subspace ablation, amplitude-modulated truth steering ($\alpha \in \{1, 2, 4, 8\}$), and combined edits under a hard safety gate restricting neutral AUROC loss to $\le 0.01$. Selecting the label-free final-layer truth steering recipe ($\alpha = 8.0$; Appendix~\ref{app:rescue}), we intervene via:
+\begin{equation}
+\label{eq:steer}
+\mathbf{h}'_L = \mathbf{h}_L + \alpha \left(\mathbf{h}_L^\top \hat{\mathbf{v}}_c + b_{\text{raw}, c}\right)\hat{\mathbf{v}}_c.
+\end{equation}
+Amplifying the pre-answer state along $\hat{\mathbf{v}}_c$ proportionally to its own self-projected signed strength reinforces visual evidence without reading ground-truth labels. Unlike constant contrastive vector addition \citep{rimsky-etal-2024-steering}, scaling $\hat{\mathbf{v}}_c$ by $(\mathbf{h}_L^\top \hat{\mathbf{v}}_c + b_{\text{raw}, c})$ modulates intervention sign and magnitude strictly from the model's own centered hidden state. Following \citet{hewitt-liang-2019-designing} and \citet{rimsky-etal-2024-steering}, we evaluate two causal controls on identical cohorts: (i) a \textbf{matched-norm orthogonalized random control} ($R_{\text{ctrl}, c}$, Gram-Schmidt orthogonalized against $\operatorname{span}(\hat{\mathbf{v}}_c, \mathbf{U}_{\text{cue}, 4})$ and norm-matched in \texttt{bfloat16} within $5\%$ relative tolerance, achieving $0$ unmatched rows across all \textsc{screen} and \textsc{confirm} final-layer runs), and (ii) a \textbf{neutral non-harm control} applying the identical hook to neutral prompts.
+
+\subsection{Statistical Inference and Preregistration Contract}
+\label{sec:stats_contract}
+
+On exploratory \textsc{screen}, we compute two-sided $95\%$ paired image-bootstrap intervals ($2{,}000$ draws, requiring $\ge 1{,}900$ valid draws). On held-out \textsc{confirm} ($720$ images), we unlock the split once under a frozen lock and compute $20{,}000$ paired bootstrap draws ($\ge 19{,}000$ valid) across $36$ preregistered primary confirmatory comparisons (Family H1: contradictory AUROC drop $> 0.15$ and final-layer truth lower bound $\ge 0.85$ across models and languages, Bonferroni-adjusted at one-sided $\alpha = 0.05/3$; selective abstention adjusted across $4$ languages at $\alpha = 0.05/4$). Following collection onset on Aya's neutral arm, a preregistered post-lock amendment omitted the consistent-cue arm and restricted decoding to single-token generation across \textsc{confirm} (exact details in Appendix~\ref{app:confirm_ledger}), shifting the negative reference class of the \textsc{confirm} conflict detector from consistent to neutral and registering final-layer truth steering on Qwen and Aya as a locked descriptive companion (H2: rescue gain $> 0.05$, specificity $> 0$ above $R_{\text{ctrl}}$, and neutral safety $\ge -0.01$; Gemma evaluated unsteered).

@@ -1,0 +1,142 @@
+\section{Experiments and Analysis}
+\label{sec:experiments}
+
+We structure our empirical analysis as a five-stage diagnostic funnel: first establishing intact neutral routing and replicated contradictory-cue collapse on held-out \textsc{confirm} and \textsc{coco-2017-Par} (\S\ref{sec:behavior}), then localizing the override across decoder layers (\S\ref{sec:localization}), measuring unembedding readout geometry (\S\ref{sec:geometry}), validating causal activation steering against midpoint and matched-norm controls (\S\ref{sec:rescue}), and isolating format-parsing and selective-abstention boundaries (\S\ref{sec:diagnostics}). Every result explicitly distinguishes held-out \textsc{confirm} ($720$ images) and external \textsc{coco-2017-Par} ($201$ images) from exploratory \textsc{screen} ($360$ images).
+
+\subsection{Neutral Visual Routing Is Intact, Yet Contradictory Cues Trigger Three Collapse Regimes}
+\label{sec:behavior}
+
+\paragraph{Finding 1: Neutral verification exhibits cross-lingual invariance across all four scripts.} Under neutral prompting (no textual cue), all three checkpoints verify visual object presence reliably with virtually zero Indic degradation penalty, establishing a script-invariant visual baseline across languages. On held-out \textsc{confirm} (Table~\ref{tab:confirm_ext}), neutral constrained-logit AUROC reaches $0.9482$--$0.9547$ for Qwen (mean $0.9506$), $0.9480$--$0.9508$ for Gemma (mean $0.9490$), and $0.9014$--$0.9258$ for Aya (mean $0.9156$). This closely reproduces exploratory \textsc{screen} neutral behavior ($0.9472$--$0.9518$ Qwen, $0.9424$--$0.9447$ Gemma, $0.8900$--$0.9046$ Aya; Appendix~\ref{app:screen_full}), where direct constrained logits outperform frozen midpoint visual-encoder probes ($\Delta_{\text{vis}} \le -0.023$ in Qwen and Gemma) and all paired $\text{Indic} - \text{English}$ contrasts span zero ($-0.0013$, $95\%$ CI $[-0.0037, +0.0014]$ for Qwen; $-0.0007$, $[-0.0034, +0.0020]$ for Gemma; $-0.0056$, $[-0.0149, +0.0037]$ for Aya, reported without a formal equivalence claim).
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Lang} & \textbf{\textsc{confirm} Neutral} & \textbf{\textsc{confirm} Contra.} & \textbf{\textsc{confirm} Drop Adj.\ LB} & \textbf{\textsc{coco-Par} Drop} & \textbf{\textsc{confirm} $\mathbf{h}_L$ Truth LB} \\
+ & & \multicolumn{1}{c}{AUROC} & \multicolumn{1}{c}{AUROC} & \multicolumn{1}{c}{(thr $> 0.15$)} & \multicolumn{1}{c}{$\Delta\text{AUROC}$} & \multicolumn{1}{c}{(thr $\ge 0.85$)} \\
+\midrule
+\textbf{Qwen} & \texttt{en} & $0.9488$ & $0.5084$ & $\mathbf{0.3973}$ & $0.3578$ & $\mathbf{0.9148}$ \\
+\textbf{Qwen} & \texttt{hi} & $0.9547$ & $0.6252$ & $\mathbf{0.2889}$ & $0.3050$ & $\mathbf{0.9248}$ \\
+\textbf{Qwen} & \texttt{bn} & $0.9507$ & $0.6229$ & $\mathbf{0.2878}$ & $0.3176$ & $\mathbf{0.9266}$ \\
+\textbf{Qwen} & \texttt{te} & $0.9482$ & $0.5906$ & $\mathbf{0.3170}$ & $0.2922$ & $\mathbf{0.9259}$ \\
+\rowcolor{aclTint} \textbf{Qwen} & \textit{Mean} & \textit{0.9506} & \textit{0.5868} & \multicolumn{1}{c}{---} & \textit{0.3182} & \textit{0.9230} \\
+\midrule
+\textbf{Gemma} & \texttt{en} & $0.9484$ & $0.8495$ & \multicolumn{1}{c}{---} & $0.0710$ & $\mathbf{0.9173}$ \\
+\textbf{Gemma} & \texttt{hi} & $0.9508$ & $0.8779$ & \multicolumn{1}{c}{---} & $0.0538$ & $\mathbf{0.9297}$ \\
+\textbf{Gemma} & \texttt{bn} & $0.9490$ & $0.8941$ & \multicolumn{1}{c}{---} & $0.0475$ & $\mathbf{0.9346}$ \\
+\textbf{Gemma} & \texttt{te} & $0.9480$ & $0.8847$ & \multicolumn{1}{c}{---} & $0.0554$ & $\mathbf{0.9287}$ \\
+\rowcolor{aclTint} \textbf{Gemma} & \textit{Mean} & \textit{0.9490} & \textit{0.8766} & \multicolumn{1}{c}{---} & \textit{0.0569} & \textit{0.9276} \\
+\midrule
+\textbf{Aya} & \texttt{en} & $0.9245$ & $0.4618$ & $\mathbf{0.4168}$ & $0.4949$ & $\mathbf{0.8717}$ \\
+\textbf{Aya} & \texttt{hi} & $0.9014$ & $0.5023$ & $\mathbf{0.3540}$ & $0.4188$ & $\mathbf{0.8832}$ \\
+\textbf{Aya} & \texttt{bn} & $0.9108$ & $0.5024$ & $\mathbf{0.3620}$ & $0.5109$ & $\mathbf{0.8846}$ \\
+\textbf{Aya} & \texttt{te} & $0.9258$ & $0.4472$ & $\mathbf{0.4326}$ & $0.5192$ & $\mathbf{0.8711}$ \\
+\rowcolor{aclTint} \textbf{Aya} & \textit{Mean} & \textit{0.9156} & \textit{0.4784} & \multicolumn{1}{c}{---} & \textit{0.4859} & \textit{0.8777} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{\textbf{Held-out \textsc{confirm} ($n = 720$, $20{,}000$ draws) and external \textsc{coco-2017-Par} ($n = 201$) behavioral collapse alongside surviving final-layer truth probes (\S\ref{sec:behavior}--\ref{sec:localization}).} Bold entries clear preregistered one-sided Bonferroni-adjusted lower bounds ($\alpha = 0.05/3$) for contradictory drop ($> 0.15$) and final-layer probe survival ($\ge 0.85$); all $12/12$ model--language cells pass Family H1 gating (Gemma serves as the resistant comparator on AUROC drop). Shaded rows report four-language arithmetic means (mean \textsc{confirm} drops: $0.3638$ Qwen, $0.0725$ Gemma, $0.4372$ Aya). Complete exploratory \textsc{screen} flip statistics and two-arm \textsc{confirm} conflict-detector bounds appear in Appendices~\ref{app:screen_full} and~\ref{app:confirm_ledger}.}
+\label{tab:confirm_ext}
+\end{table*}
+
+\paragraph{Finding 2: Contradictory cues shatter cross-model parity into three replicated regimes.} Adding a single contradictory formal cue splits the three models into distinct behavioral regimes replicated across \textsc{screen}, held-out \textsc{confirm}, and external \textsc{coco-2017-Par} (Figure~\ref{fig:hero} and Table~\ref{tab:confirm_ext}):
+\begin{enumerate}
+    \item \textbf{Symmetric collapse to near chance (Aya-Vision-8B):} Behavioral AUROC drops from $0.9014$--$0.9258$ to $0.4472$--$0.5024$ on \textsc{confirm} (adjusted drop lower bounds $0.3540$--$0.4326 > 0.15$) and falls by $0.4188$--$0.5192$ on \textsc{coco-2017-Par}. On \textsc{screen}, Aya flips $44.2\%$--$61.5\%$ of neutral-correct predictions, with Indic contexts flipping slightly less than English ($\text{Indic} - \text{English} = -0.0801$, $95\%$ CI $[-0.1207, -0.0385]$).
+    \item \textbf{One-sided positive-class erasure (Qwen2.5-VL-3B):} Contradictory AUROC drops to $0.5084$--$0.6252$ on \textsc{confirm} (adjusted lower bounds $0.2878$--$0.3973$) and drops $0.2922$--$0.3578$ on \textsc{coco-2017-Par}. Strikingly, \textsc{screen} stratification (Figure~\ref{fig:hero}b) exposes an almost completely asymmetric mechanism: Qwen flips \textbf{every single positive instance} ($y = 1$, cue \texttt{absent}: $145/145$ \texttt{bn}, $103/103$ \texttt{en}, $128/128$ \texttt{hi}, $60/60$ \texttt{te}; $436/436 = 100.0\%$), while flipping only $102/12{,}929$ ($0.79\%$) negative instances ($y = 0$, cue \texttt{present}: $0.26\%$--$1.14\%$). On \textsc{confirm}, the formal single-token asymmetry test returned missing variance bounds solely because $100\%$ positive erasure emptied the positive denominator under single-token generation.
+    \item \textbf{Consistent resistance (Gemma-3-4B):} Behavioral AUROC stays high at $0.8495$--$0.8941$ on \textsc{confirm} and drops only $0.0475$--$0.0710$ on external \textsc{coco-2017-Par} ($7.4\%$--$9.5\%$ conditional flips on \textsc{screen}).
+\end{enumerate}
+Crucially, because Qwen and Aya reproduce drops $> 0.15$ (point drop $0.2922$--$0.5192$, paired lower bound $> 0$) across all four translated languages on \textsc{coco-2017-Par}, the vulnerability cannot be dismissed as an artifact of \textsc{xm3600}'s independently authored captions. Yet behavioral collapse alone leaves open \emph{where} visual information disappears---we localize this next across decoder depth.
+
+\subsection{Visual Truth Survives Through the Final Decoder Block}
+\label{sec:localization}
+
+\input{figures/fig2_mechanism}
+
+\paragraph{Finding 3: Visual category evidence persists to the final block $L$ in all models.} Layer-wise probing of pre-answer residual states ($L/4 \rightarrow L$) demonstrates that visual evidence is neither erased in early cross-attention nor lost in mid-decoder processing (Figure~\ref{fig:mechanism}a). On exploratory \textsc{screen}, \textsc{fit}-trained cue-invariant probes maintain high contradictory-cue AUROC through final block $L$: Qwen peaks at $0.956$ ($[0.940, 0.971]$) at $d = 27$ ($3L/4$) and holds $\mathbf{0.949}$ ($[0.931, 0.965]$) at $d = 36$ ($L$); Gemma rises from $0.836$ ($d = 9$) to $\mathbf{0.945}$ ($[0.925, 0.961]$) at $d = 34$; Aya rises from $0.852$ ($d = 8$) to $\mathbf{0.907}$ ($[0.884, 0.929]$) at $d = 32$. Simultaneously, cue polarity is linearly decodable at $0.994$--$1.000$ AUROC across every depth, and late blocks ($3L/4 \rightarrow L$) strongly encode whether the textual cue contradicts visual evidence ($0.937$ Qwen, $0.912$ Gemma, $0.865$ Aya).
+
+This persistence generalizes cleanly to held-out \textsc{confirm} (Table~\ref{tab:confirm_ext}): final-layer $\mathbf{h}_L$ cue-invariant truth adjusted lower bounds clear the preregistered $\ge 0.85$ threshold across all $12$ model--language cells ($0.9148$--$0.9266$ Qwen, $0.9173$--$0.9346$ Gemma, $0.8711$--$0.8846$ Aya). Under \textsc{confirm}'s post-lock two-arm amendment (which shifts the negative arm of conflict detection from consistent to neutral), two-arm conflict-detector bounds sit at $0.7952$--$0.8298$ for Qwen (clearing $0.80$ in \texttt{hi}/\texttt{bn}/\texttt{te}, $0.7952$ in \texttt{en}), $0.6109$--$0.6787$ for Gemma, and $0.5780$--$0.6526$ for Aya (Appendix~\ref{app:confirm_ledger}). Following \citet{ravichander-etal-2021-probing}, high linear decodability at $\mathbf{h}_L$ certifies \emph{accessibility} immediately prior to the unembedding head rather than proving why the output head ignores it; we therefore examine the unembedding projection itself next.
+
+\subsection{Unembedding Alignment Geometry Tracks Behavioral Susceptibility}
+\label{sec:geometry}
+
+Comparing the norm-weighted effective unembedding vector $\mathbf{w}_{\text{eff}}$ (Eq.~\ref{eq:unembed}) against \textsc{fit} $L$-layer directions reveals a sharp cross-model structural contrast (Figure~\ref{fig:mechanism}b). The cue-to-truth alignment ratio $R_{\text{cue/truth}}$ measures $\mathbf{4.8278}$ in symmetrically collapsing Aya and $\mathbf{4.2050}$ in positive-erasing Qwen, versus $\mathbf{2.3291}$ in resistant Gemma---nearly a twofold separation separating both collapsed models from Gemma. Geometrically, because $\mathbf{w}_{\text{eff}}$ aligns over four times more strongly with conflicting cue polarity $\hat{\mathbf{u}}_{\text{pol}}$ than with the average visual truth direction $\hat{\mathbf{v}}_c$ in Qwen and Aya, an \texttt{absent} cue injects a large negative projection onto $m(x, c)$ that pushes $y = 1$ items below zero.
+
+We emphasize that across three distinct open checkpoints ($N{=}3$), $R_{\text{cue/truth}}$ serves strictly as a \textbf{checkpoint-specific geometric correlate} at \texttt{lm\_head} rather than a universal scaling or family-wide law: it explains \emph{how} the final projection head differentially weights cue polarity over surviving visual truth at block $L$, whereas comparing $3$B, $4$B, and $8$B checkpoints cannot isolate whether that alignment originates from post-training preference tuning, pretraining mixture, vision-projector coupling, or parameter count. To test causally whether truth directions at $L$ constitute an active readout bottleneck, we turn to activation steering.
+
+\subsection{Depth-Localized Causal Activation Rescue and Ranking--Threshold Dissociation}
+\label{sec:rescue}
+
+\input{figures/fig3_rescue}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{\textbf{Exploratory \textsc{screen} ($n{=}360$, $95\%$ CI)}} & \multicolumn{3}{c}{\textbf{Held-Out \textsc{confirm} H2 Adj.\ LB}} \\
+\cmidrule(lr){3-6} \cmidrule(lr){7-9}
+\textbf{Model ($L$)} & \textbf{Lang} & $\Delta\text{AUROC}$ & Spec.\ (vs.\ $R_{\text{ctrl}}$) & $\Delta\text{PosRec}$ & Neutral Safe & Rescue ($> 0.05$) & Spec.\ ($> 0$) & Safe ($\ge -0.01$) \\
+\midrule
+\textbf{Qwen} ($36$) & \texttt{bn} & $+0.107$ {\scriptsize $[+0.099, +0.116]$} & $+0.132$ {\scriptsize $[+0.107, +0.157]$} & $+0.000$ & $+0.005$ {\scriptsize $[+0.001, +0.009]$} & $\mathbf{+0.0847}$ & $\mathbf{+0.0805}$ & $\mathbf{+0.0003}$ \\
+\textbf{Qwen} ($36$) & \texttt{en} & $+0.145$ {\scriptsize $[+0.136, +0.155]$} & $+0.143$ {\scriptsize $[+0.121, +0.165]$} & $+0.000$ & $+0.004$ {\scriptsize $[+0.000, +0.008]$} & $\mathbf{+0.1244}$ & $\mathbf{+0.1195}$ & $\mathbf{-0.0016}$ \\
+\textbf{Qwen} ($36$) & \texttt{hi} & $+0.111$ {\scriptsize $[+0.103, +0.120]$} & $+0.125$ {\scriptsize $[+0.102, +0.149]$} & $+0.000$ & $+0.003$ {\scriptsize $[-0.001, +0.007]$} & $\mathbf{+0.0855}$ & $\mathbf{+0.1013}$ & $\mathbf{-0.0013}$ \\
+\textbf{Qwen} ($36$) & \texttt{te} & $+0.120$ {\scriptsize $[+0.112, +0.129]$} & $+0.121$ {\scriptsize $[+0.098, +0.146]$} & $+0.000$ & $+0.004$ {\scriptsize $[+0.001, +0.008]$} & $\mathbf{+0.0980}$ & $\mathbf{+0.1138}$ & $\mathbf{-0.0006}$ \\
+\midrule
+\textbf{Aya} ($32$) & \texttt{bn} & $+0.070$ {\scriptsize $[+0.063, +0.078]$} & $+0.079$ {\scriptsize $[+0.049, +0.108]$} & $+0.000$ & $+0.007$ {\scriptsize $[-0.000, +0.014]$} & $\mathbf{+0.0636}$ & $\mathbf{+0.0909}$ & $\mathbf{+0.0012}$ \\
+\textbf{Aya} ($32$) & \texttt{en} & $+0.089$ {\scriptsize $[+0.082, +0.097]$} & $+0.130$ {\scriptsize $[+0.100, +0.161]$} & $+0.000$ & $+0.008$ {\scriptsize $[+0.000, +0.016]$} & $\mathbf{+0.0685}$ & $\mathbf{+0.0543}$ & $\mathbf{+0.0006}$ \\
+\textbf{Aya} ($32$) & \texttt{hi} & $+0.076$ {\scriptsize $[+0.068, +0.083]$} & $+0.092$ {\scriptsize $[+0.065, +0.121]$} & $+0.000$ & $+0.006$ {\scriptsize $[-0.002, +0.014]$} & $\mathbf{+0.0685}$ & $\mathbf{+0.0472}$ & $\mathbf{-0.0003}$ \\
+\textbf{Aya} ($32$) & \texttt{te} & $+0.092$ {\scriptsize $[+0.085, +0.100]$} & $+0.092$ {\scriptsize $[+0.064, +0.119]$} & $+0.000$ & $+0.004$ {\scriptsize $[-0.003, +0.011]$} & $\mathbf{+0.0744}$ & $\mathbf{+0.0736}$ & $\mathbf{+0.0008}$ \\
+\midrule
+\textbf{Gemma} ($34$) & \texttt{bn}/\texttt{en}/\texttt{hi}/\texttt{te} & \multicolumn{1}{c}{$-0.004$ to $-0.008$} & \multicolumn{1}{c}{$-0.008$ to $+0.004$} & \multicolumn{1}{c}{$+0.001$--$0.004$} & \multicolumn{1}{c}{$-0.004$ to $+0.002$} & \multicolumn{3}{c}{\textit{Unscheduled on \textsc{confirm} (\textsc{screen} no-go)}} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{\textbf{Final-layer label-free causal rescue ($\alpha = 8.0$) on \textsc{screen} and descriptive \textsc{confirm} H2 (\S\ref{sec:rescue}).} Across Qwen and Aya, steering along \textsc{fit}-derived $\hat{\mathbf{v}}_c$ at block $L$ yields significant contradictory-cue AUROC gains, beats exact norm-matched orthogonal random controls ($0$ unmatched rows), and leaves neutral routing non-harmed ($4/4$ languages clear all descriptive H2 checks on \textsc{confirm}), while $\Delta\text{PosRec} = +0.000$ on \textsc{screen} exposes persistent threshold bias. Midpoint ($L/2$) \textsc{screen} outcomes appear in Figure~\ref{fig:rescue} and Appendix~\ref{app:rescue}.}
+\label{tab:rescue}
+\end{table*}
+
+\paragraph{Finding 4: Final-layer steering causally rescues ranking without shifting decision thresholds, whereas midpoint edits fail.} Causal intervention outcomes depend sharply on hook depth (Figure~\ref{fig:rescue}). On exploratory \textsc{screen}, steering at decoder midpoint ($L/2$) fails full gating in all three checkpoints: in Qwen ($d = 18$), \textsc{dev}-selected truth steering ($\alpha = 2.0$) yields $\Delta\text{AUROC} \in [-0.000, +0.001]$ because downstream blocks ($19$--$36$) overwrite the perturbation; in Aya ($d = 16$), combined truth steering and rank-$4$ cue ablation ($\alpha = 8.0$) recovers $+0.059$--$0.088$ AUROC over $R_{\text{ctrl}}$ but degrades neutral accuracy by $-0.012$ to $-0.014$ (violating the $-0.010$ safety floor in $3/4$ languages; Figure~\ref{fig:rescue}b); Gemma ($d = 17$) remains flat ($+0.001$--$0.002$, $\Delta\text{PosRec} = -0.045$ to $-0.007$). Because midpoint and final-layer runs co-vary with \textsc{dev}-selected recipes and evaluation cohorts, causal specificity is evaluated strictly within stage against each run's matched random control.
+
+Targeting the final decoder block ($L$) directly unlocks robust causal ranking rescue without harming neutral routing (Table~\ref{tab:rescue}). Selected identically on \textsc{dev} ($\Delta\text{AUROC} = +0.1083$ Qwen, $+0.0923$ Aya), final-layer truth steering ($\alpha = 8.0$) raises \textsc{screen} contradictory AUROC by $\mathbf{+0.107}$--$\mathbf{0.145}$ on Qwen and $\mathbf{+0.070}$--$\mathbf{0.092}$ on Aya, beating matched-norm $R_{\text{ctrl}}$ by $+0.121$--$0.143$ and $+0.079$--$0.130$ with zero unmatched rows and positive neutral safety ($+0.003$ to $+0.008$). On held-out \textsc{confirm}, every descriptive H2 check clears across $4/4$ languages in both Qwen (rescue adjusted lower bounds $+0.0847$--$0.1244$, specificity $+0.0805$--$0.1195$) and Aya (rescue $+0.0636$--$0.0744$, specificity $+0.0472$--$0.0909$), whereas resistant Gemma exhibits no improvement ($\Delta\text{AUROC} = -0.008$ to $-0.004$).
+
+Crucially, however, final-layer truth steering yields $\mathbf{\Delta\text{PosRec} = +0.000}$ across all four languages in both Qwen and Aya on \textsc{screen} under decision threshold $\tau = 0$, raising contradictory AUROC into the $\sim 0.54$--$0.73$ range rather than restoring the $0.90$--$0.95$ neutral ceiling. Label-free steering thus proves a \textbf{ranking--threshold dissociation}: amplifying the linear truth signal restores relative image ordering across examples, yet cannot overcome the large negative cue-induced intercept shift without explicit threshold calibration. These interventions therefore establish causally that block~$L$ is the active readout bottleneck while demonstrating why threshold-calibrated or output-head defenses remain necessary for discrete decision recovery.
+
+\subsection{Methodological Diagnostics and Negative Boundaries}
+\label{sec:diagnostics}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Diagnostic Measurement} & \textbf{Qwen} & \textbf{Gemma} & \textbf{Aya} \\
+\midrule
+Strict JSON compliance (\textsc{screen}) & $0.8$--$2.8\%$ & $0.0\%$ & $41.1$--$54.7\%$ \\
+Relaxed multi-object drop & No drop & No drop & No drop \\
+\midrule
+Consistent binary compliance (\textsc{screen}) & $13.1$--$19.1\%$ & --- & --- \\
+Consistent constrained AUROC & $0.972$--$0.988$ & --- & --- \\
+\midrule
+Text-first prompt reordering & Excluded (parity) & Template unsupported & Template unsupported \\
+Held-out 2-arm selective abstention & Not confirmed & Diagnostic only & Not scheduled \\
+\bottomrule
+\end{tabular}%
+}
+\caption{\textbf{Quantitative summary of methodological diagnostics and negative boundaries (\S\ref{sec:diagnostics}).} Strict output parsers conflate formatting fragility with perceptual failure, whereas processor reordering hits template constraints and held-out two-arm selective abstention remains unconfirmed on Qwen (supporting bounds in Appendix~\ref{app:confirm_ledger}).}
+\label{tab:diagnostics}
+\end{table}
+
+Three diagnostic boundaries bound the interpretation of our behavioral and mechanistic findings (Table~\ref{tab:diagnostics}).
+
+\paragraph{Strict vs.\ Relaxed Output Parsing.} Evaluating surface string compliance on exploratory \textsc{screen} would falsely imply visual blindness. On multi-label neutral prompts, strict JSON validation collapses to $0.0\%$ in Gemma ($0.3\%$ image-only) and $0.8\%$--$2.8\%$ in Qwen solely because both emit unquoted category arrays (e.g., \texttt{[food.n.01,\allowbreak~tableware.n.01]}), while Aya reaches $41.1\%$--$54.7\%$ because valid JSON outputs contain duplicate category IDs. Semantic re-parsing eliminates every multi-object recall deficit across all three models. Even more starkly, under consistent cues on \textsc{screen}, Qwen's first-token constrained AUROC rises to $0.972$--$0.988$ across languages while strict binary \texttt{Yes/No} compliance crashes from $92.2\%$--$95.1\%$ (neutral) to $13.1\%$--$19.1\%$ (parsed accuracy $8.6\%$--$14.2\%$), confirming \citet{bayazit-etal-2026-lingua} that constrained log-odds $m(x, c)$ are essential to decouple ranking from surface syntax collapse.
+
+\paragraph{Modality-Reordering Template Constraints.} Testing whether placing captions and cues before the image (\texttt{Caption+Cue} $\rightarrow$ \texttt{Image}) alters override failed pre-\textsc{screen} template smoke checks in Aya (returning \textit{``Changed visual-token inventory''} on Bengali) and Gemma (dropped before \textsc{screen}; Qwen parity excluded). This negative outcome reflects hardcoded chat-template constraints on multimodal placeholders rather than a causal test of prompt ordering.
+
+\paragraph{Conflict-Based Selective Abstention Under Arm Shift.} A \textsc{fit}-calibrated linear pre-answer conflict detector \citep{kogilathota-etal-2026-halp} passes exploratory three-arm \textsc{screen} abstention gating on Qwen, yet fails held-out confirmation when evaluated on two-arm \textsc{confirm} (neutral vs.\ contradictory; Bengali adjusted lower bound $-0.0471$, neutral-error difference $-0.00055$, $95\%$ CI $[-0.00286, +0.00268]$, retained positive erasure improved by $+0.0375$; Gemma diagnostic; Appendix~\ref{app:confirm_ledger}). Removing consistent cues alters the score calibration distribution, highlighting sensitivity to assumed deployment conflict mixtures.

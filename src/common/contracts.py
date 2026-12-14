@@ -166,10 +166,20 @@ class FeatureBatch:
                 raise ContractError('Ragged or nonfinite features')
 
 
+@dataclass(frozen=True)
+class LockedConfirmInput:
+    """Explicit row capability issued by the confirmation worker after lock checks."""
+
+    row: ModelInput
+
+
 def require_extraction_split(row: ModelInput, purpose: str) -> None:
     # Called before image IO, rendering, tokenization and cache consumption.
     if purpose == 'stage1_smoke':
         row.require_fit()
+    elif isinstance(purpose, LockedConfirmInput):
+        if row.split != 'CONFIRM' or purpose.row != row:
+            raise ContractError('Row differs from its confirmation authorization')
     elif purpose == 'preliminary_features':
         if row.split not in ('FIT', 'DEV-S', 'DEV-C', 'SCREEN'):
             raise ContractError('CONFIRM is closed to preliminary model processing')
